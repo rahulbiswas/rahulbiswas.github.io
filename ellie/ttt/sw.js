@@ -1,11 +1,11 @@
 /**
- * Offline-First Service Worker for Ellie's Kawaii Tic-Tac-Toe (v3).
+ * Offline-First Service Worker for Ellie's Kawaii Tic-Tac-Toe (v4).
  * - Network-first (falling back to cache offline) for app shell (HTML, CSS, JS, manifest)
  *   so iPhone Safari picks up updates immediately on reload.
- * - Cache-first for immutable ./assets/* artwork.
+ * - Cache-first for immutable ./assets/* artwork (v4 purges old v3 assets cleanly).
  */
 
-const CACHE_NAME = 'ellie-ttt-v3';
+const CACHE_NAME = 'ellie-ttt-v4';
 
 const PRECACHE_URLS = [
   './',
@@ -22,6 +22,8 @@ const PRECACHE_URLS = [
   './assets/unicorn.png',
   './assets/bunny.png',
   './assets/bunny-bot.png',
+  './assets/cat.png',
+  './assets/bear.png',
   './assets/icons/icon-192.png',
   './assets/icons/icon-512.png',
 ];
