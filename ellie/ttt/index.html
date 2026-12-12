@@ -1,19 +1,164 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="utf-8">
-    <title>Tic Tac Toe</title>
-    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
-    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
-    <script src="https://unpkg.com/babel-standalone@6/babel.min.js"></script>
-    <link rel="stylesheet" href="styles.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Ellie TTT">
+  <meta name="theme-color" content="#E86CA0" id="theme-color-meta">
+  <title>Ellie's Tic-Tac-Toe</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./assets/icons/icon-192.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icons/icon-192.png">
+  <link rel="stylesheet" href="./styles/main.css">
 </head>
-<body>
-<div id="root"></div>
-<script type="text/babel" src="TicTacToe.js"></script>
-<script type="text/babel">
-    const root = ReactDOM.createRoot(document.getElementById('root'));
-    root.render(<TicTacToe />);
-</script>
+<body data-theme="garden" data-mode="classic" data-opponent="bunny">
+  <!-- Lush cross-fading storybook tabletop backdrop -->
+  <div class="backdrop" id="backdrop" aria-hidden="true">
+    <div class="backdrop-layer backdrop-layer--a" id="backdrop-a"></div>
+    <div class="backdrop-layer backdrop-layer--b" id="backdrop-b"></div>
+    <div class="backdrop-veil"></div>
+  </div>
+
+  <main class="toybox" id="toybox">
+    <!-- Top Quiet Toy Bar -->
+    <header class="toy-bar" id="toy-bar" role="toolbar" aria-label="Game controls">
+      <div class="bar-group bar-group--themes" id="theme-picker" role="radiogroup" aria-label="Theme"></div>
+
+      <div class="bar-divider" aria-hidden="true"></div>
+
+      <div class="bar-group bar-group--modes" id="mode-picker" role="radiogroup" aria-label="Game Mode"></div>
+
+      <div class="bar-divider" aria-hidden="true"></div>
+
+      <div class="bar-group bar-group--opponents" id="opponent-picker" role="radiogroup" aria-label="Friend"></div>
+
+      <div class="bar-divider" aria-hidden="true"></div>
+
+      <div class="bar-group bar-group--utils">
+        <button type="button" class="toy-btn toy-btn--icon" id="btn-restart" aria-label="Play Again" title="Play Again">
+          <svg viewBox="0 0 24 24" class="ui-icon" aria-hidden="true">
+            <path d="M20 12a8 8 0 1 1-2.34-5.66" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+
+        <button type="button" class="toy-btn toy-btn--lang" id="btn-lang" aria-label="Language" title="EN / FR">
+          <span class="lang-code" id="lang-code">EN</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Play Arena -->
+    <section class="arena" id="arena">
+      <!-- Player 1 (Ellie) Panel -->
+      <aside class="player-panel player-panel--p1" id="panel-p1" data-player="1">
+        <div class="player-identity">
+          <div class="portrait-card portrait-card--p1" id="portrait-p1" data-emotion="idle">
+            <div class="portrait-glow" aria-hidden="true"></div>
+            <div class="portrait-frame">
+              <img class="portrait-img" id="portrait-img-p1" src="./assets/characters/ellie-unicorn.png" alt="Ellie" draggable="false">
+            </div>
+            <span class="portrait-token-badge" id="badge-p1" aria-hidden="true"></span>
+            <span class="emotion-ornament" id="ornament-p1" aria-hidden="true"></span>
+          </div>
+          <div class="player-meta">
+            <div class="win-stars" id="stars-p1" aria-label="0 wins"></div>
+            <div class="turn-pill" id="turn-pill-p1" aria-live="polite">
+              <span class="turn-dot" aria-hidden="true"></span>
+              <span class="turn-text" id="turn-text-p1"></span>
+            </div>
+          </div>
+        </div>
+        <div class="token-tray" id="tray-p1" data-player="1" aria-label="Player 1 pieces"></div>
+      </aside>
+
+      <!-- Center Tactile Board Stage -->
+      <div class="board-stage" id="board-stage">
+        <div class="board-wrap" id="board-wrap">
+          <div class="board-frame" id="board-frame">
+            <img class="board-bg-img" id="board-bg-img" src="./assets/boards/garden-board.webp" alt="" draggable="false" aria-hidden="true">
+            <div class="board-playfield" id="board-playfield">
+              <svg class="board-grid-svg" viewBox="0 0 300 300" preserveAspectRatio="none" aria-hidden="true">
+                <!-- Hand-crafted gentle organic lines centered mathematically at x=100,200 & y=100,200 -->
+                <path class="grid-stroke" d="M 100 10 Q 99.4 150 100 290"/>
+                <path class="grid-stroke" d="M 200 10 Q 200.6 150 200 290"/>
+                <path class="grid-stroke" d="M 10 100 Q 150 99.4 290 100"/>
+                <path class="grid-stroke" d="M 10 200 Q 150 200.6 290 200"/>
+              </svg>
+              <div class="board-grid" id="board-grid" role="grid" aria-label="Tic-Tac-Toe Board">
+                <button type="button" class="cell" data-cell="0" role="gridcell" aria-label="Cell 1"></button>
+                <button type="button" class="cell" data-cell="1" role="gridcell" aria-label="Cell 2"></button>
+                <button type="button" class="cell" data-cell="2" role="gridcell" aria-label="Cell 3"></button>
+                <button type="button" class="cell" data-cell="3" role="gridcell" aria-label="Cell 4"></button>
+                <button type="button" class="cell" data-cell="4" role="gridcell" aria-label="Cell 5"></button>
+                <button type="button" class="cell" data-cell="5" role="gridcell" aria-label="Cell 6"></button>
+                <button type="button" class="cell" data-cell="6" role="gridcell" aria-label="Cell 7"></button>
+                <button type="button" class="cell" data-cell="7" role="gridcell" aria-label="Cell 8"></button>
+                <button type="button" class="cell" data-cell="8" role="gridcell" aria-label="Cell 9"></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Player 2 / Opponent Panel -->
+      <aside class="player-panel player-panel--p2" id="panel-p2" data-player="2">
+        <div class="player-identity">
+          <div class="portrait-card portrait-card--p2" id="portrait-p2" data-emotion="idle">
+            <div class="portrait-glow" aria-hidden="true"></div>
+            <div class="portrait-frame">
+              <img class="portrait-img" id="portrait-img-p2" src="./assets/characters/bunny.png" alt="Sleepy Bunny" draggable="false">
+              <div class="portrait-human-badge" id="portrait-human-p2" hidden aria-hidden="true">
+                <svg viewBox="0 0 36 36" class="human-svg">
+                  <circle cx="13" cy="13" r="5" fill="currentColor" opacity="0.9"/>
+                  <path d="M5 27c0-4.4 3.6-7.5 8-7.5s8 3.1 8 7.5" fill="currentColor" opacity="0.9"/>
+                  <circle cx="24" cy="14.5" r="4" fill="currentColor" opacity="0.65"/>
+                  <path d="M19.5 27c.5-3.4 2.8-5.8 6-5.8 3.2 0 5.5 2.4 5.5 5.8" fill="currentColor" opacity="0.65"/>
+                </svg>
+              </div>
+            </div>
+            <span class="portrait-token-badge" id="badge-p2" aria-hidden="true"></span>
+            <div class="thinking-dots" aria-hidden="true">
+              <span></span><span></span><span></span>
+            </div>
+            <span class="emotion-ornament" id="ornament-p2" aria-hidden="true"></span>
+          </div>
+          <div class="player-meta">
+            <div class="win-stars" id="stars-p2" aria-label="0 wins"></div>
+            <div class="turn-pill" id="turn-pill-p2" aria-live="polite">
+              <span class="turn-dot" aria-hidden="true"></span>
+              <span class="turn-text" id="turn-text-p2"></span>
+            </div>
+          </div>
+        </div>
+        <div class="token-tray" id="tray-p2" data-player="2" aria-label="Player 2 pieces"></div>
+      </aside>
+    </section>
+  </main>
+
+  <!-- Non-blocking Floating Celebration & Play Again Pill -->
+  <div class="celebration-dock" id="celebration-dock" hidden role="status" aria-live="polite">
+    <div class="celebration-pill">
+      <span class="celebration-message" id="celebration-message"></span>
+      <button type="button" class="play-again-btn" id="btn-play-again">
+        <svg viewBox="0 0 24 24" class="ui-icon" aria-hidden="true">
+          <path d="M20 12a8 8 0 1 1-2.34-5.66" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+          <path d="M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span id="play-again-label">Play Again</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Full-Viewport High-DPI Canvas FX Layer (pointer-events: none; window pointerdown pops bubbles without blocking UI!) -->
+  <canvas id="fx-canvas" class="fx-canvas" aria-hidden="true"></canvas>
+
+  <!-- Floating Physical Drag Ghost -->
+  <div id="drag-ghost" class="drag-ghost" hidden aria-hidden="true"></div>
+
+  <script type="module" src="./js/app.js"></script>
 </body>
 </html>
