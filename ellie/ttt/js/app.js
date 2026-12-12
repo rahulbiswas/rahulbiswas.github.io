@@ -1,6 +1,6 @@
 /**
- * Ellie's Storybook Tic-Tac-Toe Toybox — Interactive UI & Controller
- * 100% Silent Visual Joy (Zero Music, Zero Sound Effects), Zero CDN, Offline-First PWA.
+ * Ellie's Storybook Tic-Tac-Toe Toybox — Dieter Rams "Weniger, aber besser" Controller
+ * 100% Silent Visual Joy, Zero CDN, Offline-First PWA.
  */
 
 import {
@@ -8,7 +8,6 @@ import {
   OPPONENTS,
   MODES,
   I18N,
-  ELLIE_AVATAR,
   getThemeById,
   getOpponentById,
 } from './themes.js';
@@ -32,7 +31,6 @@ const STORAGE_KEYS = {
 };
 
 const DRAG_THRESHOLD_PX = 6;
-const MAX_VISIBLE_STARS = 5;
 
 const MODE_SVGS = {
   classic: `
@@ -63,12 +61,6 @@ const HUMAN_CHIP_SVG = `
   </svg>
 `;
 
-const STAR_SVG = `
-  <svg viewBox="0 0 20 20" class="star-pip" aria-hidden="true">
-    <path d="M10 1.6l2.45 5.05 5.55.78-4.04 3.9.98 5.52L10 14.22l-4.94 2.63.98-5.52-4.04-3.9 5.55-.78L10 1.6z" fill="currentColor"/>
-  </svg>
-`;
-
 /* ==========================================================================
    Safe localStorage helpers
    ========================================================================== */
@@ -86,7 +78,7 @@ function writeStorage(key, value) {
   try {
     window.localStorage.setItem(key, value);
   } catch {
-    // Ignore private browsing or disabled storage errors.
+    // Ignore private browsing / disabled storage errors.
   }
 }
 
@@ -99,38 +91,27 @@ const dom = {
   backdropB: document.getElementById('backdrop-b'),
   themeColorMeta: document.getElementById('theme-color-meta'),
 
+  btnDrawerOpen: document.getElementById('btn-drawer-open'),
+  btnRestart: document.getElementById('btn-restart'),
+
+  drawerOverlay: document.getElementById('drawer-overlay'),
+  drawerSheet: document.getElementById('toybox-drawer'),
+  btnDrawerClose: document.getElementById('btn-drawer-close'),
   themePicker: document.getElementById('theme-picker'),
   modePicker: document.getElementById('mode-picker'),
   opponentPicker: document.getElementById('opponent-picker'),
-  btnRestart: document.getElementById('btn-restart'),
   btnLang: document.getElementById('btn-lang'),
-  langCode: document.getElementById('lang-code'),
 
-  panelP1: document.getElementById('panel-p1'),
-  panelP2: document.getElementById('panel-p2'),
-  portraitP1: document.getElementById('portrait-p1'),
-  portraitP2: document.getElementById('portrait-p2'),
-  portraitImgP1: document.getElementById('portrait-img-p1'),
-  portraitImgP2: document.getElementById('portrait-img-p2'),
-  portraitHumanP2: document.getElementById('portrait-human-p2'),
-  badgeP1: document.getElementById('badge-p1'),
-  badgeP2: document.getElementById('badge-p2'),
-  starsP1: document.getElementById('stars-p1'),
-  starsP2: document.getElementById('stars-p2'),
-  turnTextP1: document.getElementById('turn-text-p1'),
-  turnTextP2: document.getElementById('turn-text-p2'),
+  opponentMedallion: document.getElementById('opponent-medallion'),
+  opponentImg: document.getElementById('opponent-img'),
   trayP1: document.getElementById('tray-p1'),
   trayP2: document.getElementById('tray-p2'),
 
-  boardFrame: document.getElementById('board-frame'),
-  boardBgImg: document.getElementById('board-bg-img'),
-  boardGrid: document.getElementById('board-grid'),
-  cells: Array.from(document.querySelectorAll('#board-grid .cell')),
-
-  celebrationDock: document.getElementById('celebration-dock'),
-  celebrationMessage: document.getElementById('celebration-message'),
   btnPlayAgain: document.getElementById('btn-play-again'),
-  playAgainLabel: document.getElementById('play-again-label'),
+  replayTokens: document.getElementById('replay-tokens'),
+
+  boardBgImg: document.getElementById('board-bg-img'),
+  cells: Array.from(document.querySelectorAll('#board-grid .cell')),
 
   fxCanvas: document.getElementById('fx-canvas'),
   dragGhost: document.getElementById('drag-ghost'),
@@ -149,9 +130,8 @@ const app = {
   lang: readStorage(STORAGE_KEYS.lang, 'en') === 'fr' ? 'fr' : 'en',
 
   state: null,
-  scores: { 1: 0, 2: 0 },
   selectedSize: { 1: 2, 2: 2 },
-  startingPlayer: 1,
+  drawerOpen: false,
 
   // Monotonic concurrency guard for async AI thinking & resets
   gameGen: 0,
@@ -228,7 +208,6 @@ function ensureValidSelectedSize(player) {
   if (current && res[current] > 0) {
     return current;
   }
-  // Prefer Medium -> Large -> Small so a kid always has an intuitive ready piece.
   for (const preferred of [2, 3, 1]) {
     if (res[preferred] > 0) {
       app.selectedSize[player] = preferred;
@@ -246,9 +225,6 @@ function getPlayerColor(theme, player) {
   return player === 1 ? theme.colors.p1 : theme.colors.p2;
 }
 
-/**
- * Creates crisp layered token images (supports Coloring Book ink outline + watercolor fill bloom).
- */
 function createTokenElement({ theme, player, size, isTop, isStacked, isNew, isGobbled, isExpiring }) {
   const tokenCfg = getTokenConfig(theme, player);
   const isColoring = theme.id === 'coloring' && Boolean(tokenCfg.lineSrc);
@@ -258,11 +234,7 @@ function createTokenElement({ theme, player, size, isTop, isStacked, isNew, isGo
   el.dataset.player = String(player);
   el.dataset.size = String(size || 2);
 
-  if (isTop) {
-    el.classList.add('token--top');
-  } else {
-    el.classList.add('token--under');
-  }
+  el.classList.add(isTop ? 'token--top' : 'token--under');
 
   if (isStacked && isTop) {
     el.classList.add('token--stacked');
@@ -310,30 +282,25 @@ function createTokenElement({ theme, player, size, isTop, isStacked, isNew, isGo
   return el;
 }
 
-function createTrayTokenImages(theme, player) {
-  const tokenCfg = getTokenConfig(theme, player);
-  const frag = document.createDocumentFragment();
-
+function createTokenImg(theme, player) {
   const img = document.createElement('img');
-  img.src = tokenCfg.src;
+  img.src = getTokenConfig(theme, player).src;
   img.alt = '';
   img.draggable = false;
-  frag.appendChild(img);
-
-  return frag;
+  return img;
 }
 
 /* ==========================================================================
-   Top Toy Bar Initialization
+   Toy-Box Drawer Initialization & Open/Close
    ========================================================================== */
 
-function buildTopBar() {
-  // 1. Theme Switcher (4 tactile swatches)
+function buildDrawerControls() {
+  // 1. Themes (4 tactile swatches)
   dom.themePicker.innerHTML = '';
   for (const theme of THEMES) {
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'toy-btn toy-btn--theme';
+    btn.className = 'drawer-btn drawer-btn--theme';
     btn.role = 'radio';
     btn.dataset.themeId = theme.id;
     btn.style.setProperty('--swatch-a', theme.colors.accentSoft);
@@ -348,12 +315,12 @@ function buildTopBar() {
     dom.themePicker.appendChild(btn);
   }
 
-  // 2. Mode Shelf (Classic 3x3, Infinity, Nesting)
+  // 2. Modes (3 iconic buttons)
   dom.modePicker.innerHTML = '';
   for (const mode of MODES) {
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'toy-btn toy-btn--mode';
+    btn.className = 'drawer-btn drawer-btn--mode';
     btn.role = 'radio';
     btn.dataset.modeId = mode.id;
     btn.innerHTML = MODE_SVGS[mode.id] || `<span>${mode.icon}</span>`;
@@ -362,12 +329,12 @@ function buildTopBar() {
     dom.modePicker.appendChild(btn);
   }
 
-  // 3. Opponent / 2P Picker (Bunny, Cat, Owl, 2P)
+  // 3. Opponents (4 portrait chips)
   dom.opponentPicker.innerHTML = '';
   for (const opp of OPPONENTS) {
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'toy-btn toy-btn--opponent';
+    btn.className = 'drawer-btn drawer-btn--opponent';
     btn.role = 'radio';
     btn.dataset.opponentId = opp.id;
 
@@ -385,6 +352,21 @@ function buildTopBar() {
     btn.addEventListener('click', () => selectOpponent(opp.id));
     dom.opponentPicker.appendChild(btn);
   }
+}
+
+function openDrawer() {
+  if (app.drawerOpen) return;
+  cancelActiveDrag();
+  app.drawerOpen = true;
+  dom.drawerOverlay.hidden = false;
+  dom.btnDrawerOpen.setAttribute('aria-expanded', 'true');
+}
+
+function closeDrawer() {
+  if (!app.drawerOpen) return;
+  app.drawerOpen = false;
+  dom.drawerOverlay.hidden = true;
+  dom.btnDrawerOpen.setAttribute('aria-expanded', 'false');
 }
 
 /* ==========================================================================
@@ -411,7 +393,6 @@ function applyThemeVisuals(theme, { immediateBackdrop = false } = {}) {
     dom.themeColorMeta.setAttribute('content', theme.colors.accent);
   }
 
-  // Smooth cross-fading tabletop backdrop
   const bgUrl = `url("${theme.bgImage}")`;
   if (immediateBackdrop) {
     dom.backdropA.style.backgroundImage = bgUrl;
@@ -428,19 +409,13 @@ function applyThemeVisuals(theme, { immediateBackdrop = false } = {}) {
     app.backdropSlot = nextSlot;
   }
 
-  // Hand-painted square board frame
   if (dom.boardBgImg.getAttribute('src') !== theme.boardImage) {
     dom.boardBgImg.src = theme.boardImage;
   }
 
-  // Portrait mini token emblems
-  renderPortraitBadge(dom.badgeP1, theme, 1);
-  renderPortraitBadge(dom.badgeP2, theme, 2);
-
-  // Sync FX engine theme palette
   fx.setTheme(theme);
 
-  // If a win line is currently showing when Ellie switches themes, repaint it in the new palette!
+  // Keep painted win line synced in the newly selected theme palette
   if (app.state?.winLine) {
     const p1 = getCellCenter(app.state.winLine.cells[0]);
     const p2 = getCellCenter(app.state.winLine.cells[2]);
@@ -454,31 +429,24 @@ function applyThemeVisuals(theme, { immediateBackdrop = false } = {}) {
   }
 }
 
-function renderPortraitBadge(container, theme, player) {
-  container.innerHTML = '';
-  const img = document.createElement('img');
-  img.src = getTokenConfig(theme, player).src;
-  img.alt = '';
-  img.draggable = false;
-  container.appendChild(img);
-}
-
 function updateLocalization() {
   const strings = t();
   document.documentElement.lang = app.lang;
   document.title = strings.title;
 
-  dom.langCode.textContent = app.lang.toUpperCase();
-  dom.btnLang.setAttribute('aria-label', `${strings.languageLabel}: ${app.lang.toUpperCase()}`);
   dom.btnRestart.setAttribute('aria-label', strings.playAgain);
   dom.btnRestart.title = strings.playAgain;
-  dom.playAgainLabel.textContent = strings.playAgain;
 
   dom.themePicker.setAttribute('aria-label', strings.themeLabel);
   dom.modePicker.setAttribute('aria-label', strings.modeLabel);
   dom.opponentPicker.setAttribute('aria-label', strings.opponentLabel);
+  dom.btnLang.setAttribute('aria-label', `${strings.languageLabel}: ${app.lang.toUpperCase()}`);
 
-  for (const btn of dom.themePicker.querySelectorAll('.toy-btn--theme')) {
+  for (const opt of dom.btnLang.querySelectorAll('.lang-opt')) {
+    opt.classList.toggle('is-current', opt.dataset.lang === app.lang);
+  }
+
+  for (const btn of dom.themePicker.querySelectorAll('.drawer-btn--theme')) {
     const theme = getThemeById(btn.dataset.themeId);
     const label = theme.name[app.lang];
     btn.setAttribute('aria-label', label);
@@ -486,7 +454,7 @@ function updateLocalization() {
     btn.setAttribute('aria-checked', String(theme.id === app.themeId));
   }
 
-  for (const btn of dom.modePicker.querySelectorAll('.toy-btn--mode')) {
+  for (const btn of dom.modePicker.querySelectorAll('.drawer-btn--mode')) {
     const mode = MODES.find((m) => m.id === btn.dataset.modeId) || MODES[0];
     const label = mode.name[app.lang];
     btn.setAttribute('aria-label', label);
@@ -494,7 +462,7 @@ function updateLocalization() {
     btn.setAttribute('aria-checked', String(mode.id === app.modeId));
   }
 
-  for (const btn of dom.opponentPicker.querySelectorAll('.toy-btn--opponent')) {
+  for (const btn of dom.opponentPicker.querySelectorAll('.drawer-btn--opponent')) {
     const opp = getOpponentById(btn.dataset.opponentId);
     const label = opp.name[app.lang];
     btn.setAttribute('aria-label', label);
@@ -504,110 +472,52 @@ function updateLocalization() {
 }
 
 /* ==========================================================================
-   Rendering: Portraits, Stars, Trays, Board & Celebration
+   Rendering: Corner Restart, Floating Flanks, Board & Iconic Replay Pill
    ========================================================================== */
 
-function renderWinStars(container, count) {
-  const prevCount = Number(container.dataset.count || -1);
-  if (prevCount === count && container.childElementCount > 0) return;
-
-  container.dataset.count = String(count);
-  container.setAttribute('aria-label', `${count} wins`);
-  container.innerHTML = '';
-
-  const shown = Math.min(count, MAX_VISIBLE_STARS);
-  const totalSlots = Math.max(3, shown);
-
-  for (let i = 0; i < totalSlots; i++) {
-    const wrap = document.createElement('span');
-    wrap.innerHTML = STAR_SVG;
-    const svg = wrap.firstElementChild;
-    if (i < shown) {
-      svg.classList.add('is-earned');
-    }
-    container.appendChild(svg);
-  }
-
-  if (count > MAX_VISIBLE_STARS) {
-    const extra = document.createElement('span');
-    extra.className = 'star-overflow';
-    extra.textContent = `+${count - MAX_VISIBLE_STARS}`;
-    container.appendChild(extra);
-  }
+function renderCornerControls() {
+  const isEmpty = !app.state || app.state.moveCount === 0;
+  dom.btnRestart.classList.toggle('is-empty-board', isEmpty);
 }
 
-function renderPlayerPanels() {
+function renderFlanks() {
   const opp = getOpponent();
-  const strings = t();
   const state = app.state;
   const gameOver = isGameOver(state);
 
-  // Portrait images
-  if (dom.portraitImgP1.getAttribute('src') !== ELLIE_AVATAR) {
-    dom.portraitImgP1.src = ELLIE_AVATAR;
-  }
-  dom.portraitImgP1.alt = strings.ellieName;
-
-  if (opp.isHuman || !opp.portrait) {
-    dom.portraitImgP2.hidden = true;
-    dom.portraitHumanP2.hidden = false;
+  // Top / Left Flank: 1P = Floating Expressive Opponent Medallion; 2P = Floating P2 Saucer(s)
+  if (opp.isHuman) {
+    dom.opponentMedallion.hidden = true;
+    dom.trayP2.hidden = false;
+    renderSaucerTray(dom.trayP2, 2);
   } else {
-    dom.portraitImgP2.hidden = false;
-    dom.portraitHumanP2.hidden = true;
-    if (dom.portraitImgP2.getAttribute('src') !== opp.portrait) {
-      dom.portraitImgP2.src = opp.portrait;
+    dom.opponentMedallion.hidden = false;
+    dom.trayP2.hidden = true;
+
+    if (opp.portrait && dom.opponentImg.getAttribute('src') !== opp.portrait) {
+      dom.opponentImg.src = opp.portrait;
     }
-    dom.portraitImgP2.alt = opp.name[app.lang];
+    dom.opponentMedallion.setAttribute('aria-label', opp.name[app.lang]);
+    dom.opponentMedallion.title = opp.name[app.lang];
+
+    const emotion = app.aiThinking && !gameOver ? 'thinking' : getOpponentEmotion(state, 2);
+    dom.opponentMedallion.dataset.emotion = emotion;
+    dom.opponentMedallion.classList.toggle('is-active-turn', !gameOver && state.currentPlayer === 2);
+    dom.opponentMedallion.classList.toggle('is-winner', state.winner === 2);
   }
 
-  // Active turn & winner glows
-  const p1Active = !gameOver && state.currentPlayer === 1;
-  const p2Active = !gameOver && state.currentPlayer === 2;
-
-  dom.panelP1.classList.toggle('is-active-turn', p1Active);
-  dom.panelP2.classList.toggle('is-active-turn', p2Active);
-  dom.panelP1.classList.toggle('is-winner', state.winner === 1);
-  dom.panelP2.classList.toggle('is-winner', state.winner === 2);
-
-  // Dynamic Portrait Emotions
-  let p1Emotion = 'idle';
-  if (state.winner === 1) p1Emotion = 'win';
-  else if (state.winner === 2) p1Emotion = 'lose';
-  else if (state.isDraw) p1Emotion = 'draw';
-  dom.portraitP1.dataset.emotion = p1Emotion;
-
-  let p2Emotion = 'idle';
-  if (opp.isHuman) {
-    if (state.winner === 2) p2Emotion = 'win';
-    else if (state.winner === 1) p2Emotion = 'lose';
-    else if (state.isDraw) p2Emotion = 'draw';
-  } else if (app.aiThinking && !gameOver) {
-    p2Emotion = 'thinking';
+  // Bottom / Right Flank: During play = Ellie's Saucer(s); On Game Over = Iconic Play-Again Pill
+  if (gameOver) {
+    dom.trayP1.hidden = true;
+    renderReplayPill();
   } else {
-    p2Emotion = getOpponentEmotion(state, 2);
+    dom.btnPlayAgain.hidden = true;
+    dom.trayP1.hidden = false;
+    renderSaucerTray(dom.trayP1, 1);
   }
-  dom.portraitP2.dataset.emotion = p2Emotion;
-
-  // Turn text cues
-  if (opp.isHuman) {
-    dom.turnTextP1.textContent = p1Active ? strings.p1Turn : strings.ellieName;
-    dom.turnTextP2.textContent = p2Active ? strings.p2Turn : strings.twoPlayer;
-  } else {
-    dom.turnTextP1.textContent = p1Active ? strings.yourTurn : strings.ellieName;
-    dom.turnTextP2.textContent = app.aiThinking ? strings.thinking : opp.name[app.lang];
-  }
-
-  // Win stars
-  renderWinStars(dom.starsP1, app.scores[1]);
-  renderWinStars(dom.starsP2, app.scores[2]);
 }
 
-function renderTokenTrays() {
-  renderPlayerTray(dom.trayP1, 1);
-  renderPlayerTray(dom.trayP2, 2);
-}
-
-function renderPlayerTray(container, player) {
+function renderSaucerTray(container, player) {
   const theme = getTheme();
   const opp = getOpponent();
   const state = app.state;
@@ -617,6 +527,7 @@ function renderPlayerTray(container, player) {
   const isTurn = !isGameOver(state) && state.currentPlayer === player && !app.aiThinking;
   const interactive = isPlayerHuman && isTurn;
 
+  container.classList.toggle('is-waiting', !isTurn);
   container.innerHTML = '';
 
   if (app.modeId === 'nesting') {
@@ -625,9 +536,12 @@ function renderPlayerTray(container, player) {
 
     for (const size of [1, 2, 3]) {
       const count = reserves[size];
+      const item = document.createElement('div');
+      item.className = 'saucer-item';
+
       const slot = document.createElement('button');
       slot.type = 'button';
-      slot.className = 'tray-slot tray-slot--nesting';
+      slot.className = 'saucer saucer--nesting';
       slot.dataset.player = String(player);
       slot.dataset.size = String(size);
       slot.setAttribute('aria-label', `${strings.sizes[size]} (${count})`);
@@ -636,11 +550,11 @@ function renderPlayerTray(container, player) {
         slot.classList.add('is-empty');
         slot.disabled = true;
       } else if (interactive) {
-        slot.classList.add('is-interactive');
+        slot.classList.add('is-interactive', 'is-active-turn');
         if (selected === size) {
           slot.classList.add('is-selected');
         }
-        slot.addEventListener('pointerdown', onTrayPointerDown);
+        slot.addEventListener('pointerdown', onSaucerPointerDown);
       } else {
         slot.classList.add('is-readonly');
         if (isPlayerHuman && selected === size) {
@@ -649,44 +563,77 @@ function renderPlayerTray(container, player) {
       }
 
       const visual = document.createElement('span');
-      visual.className = 'tray-token-visual';
-      visual.appendChild(createTrayTokenImages(theme, player));
+      visual.className = 'saucer-visual';
+      visual.appendChild(createTokenImg(theme, player));
+      slot.appendChild(visual);
 
       const pips = document.createElement('span');
-      pips.className = 'tray-pips';
+      pips.className = 'saucer-pips';
       for (let p = 0; p < 2; p++) {
         const dot = document.createElement('span');
-        dot.className = p < count ? 'tray-pip is-filled' : 'tray-pip';
+        dot.className = p < count ? 'saucer-pip is-filled' : 'saucer-pip';
         pips.appendChild(dot);
       }
 
-      slot.append(visual, pips);
-      container.appendChild(slot);
+      item.append(slot, pips);
+      container.appendChild(item);
     }
     return;
   }
 
-  // Classic & Infinity: single juicy draggable token pedestal
+  // Classic & Infinity: Single calm translucent saucer with luminous turn halo
   const slot = document.createElement('button');
   slot.type = 'button';
-  slot.className = 'tray-slot tray-slot--single';
+  slot.className = 'saucer saucer--single';
   slot.dataset.player = String(player);
   slot.dataset.size = '2';
   slot.setAttribute('aria-label', getTokenConfig(theme, player).alt[app.lang]);
 
   if (interactive) {
-    slot.classList.add('is-interactive', 'is-selected');
-    slot.addEventListener('pointerdown', onTrayPointerDown);
+    slot.classList.add('is-interactive', 'is-active-turn', 'is-selected');
+    slot.addEventListener('pointerdown', onSaucerPointerDown);
   } else {
     slot.classList.add('is-readonly');
   }
 
   const visual = document.createElement('span');
-  visual.className = 'tray-token-visual';
-  visual.appendChild(createTrayTokenImages(theme, player));
-
+  visual.className = 'saucer-visual';
+  visual.appendChild(createTokenImg(theme, player));
   slot.appendChild(visual);
+
   container.appendChild(slot);
+}
+
+function renderReplayPill() {
+  const theme = getTheme();
+  const state = app.state;
+  const strings = t();
+  const opp = getOpponent();
+
+  dom.replayTokens.innerHTML = '';
+  dom.replayTokens.classList.toggle('replay-tokens--draw', state.isDraw);
+
+  let ariaSummary = strings.draw;
+  if (state.winner === 1) {
+    ariaSummary = opp.isHuman ? strings.p1Win : strings.ellieWin;
+    const img = createTokenImg(theme, 1);
+    img.className = 'replay-token-img';
+    dom.replayTokens.appendChild(img);
+  } else if (state.winner === 2) {
+    ariaSummary = opp.isHuman ? strings.p2Win : strings.opponentWin;
+    const img = createTokenImg(theme, 2);
+    img.className = 'replay-token-img';
+    dom.replayTokens.appendChild(img);
+  } else {
+    const img1 = createTokenImg(theme, 1);
+    img1.className = 'replay-token-img';
+    const img2 = createTokenImg(theme, 2);
+    img2.className = 'replay-token-img';
+    dom.replayTokens.append(img1, img2);
+  }
+
+  dom.btnPlayAgain.setAttribute('aria-label', `${ariaSummary} — ${strings.playAgain}`);
+  dom.btnPlayAgain.hidden = false;
 }
 
 function renderBoard() {
@@ -702,16 +649,12 @@ function renderBoard() {
 
   const winSet = new Set(state.winLine ? state.winLine.cells : []);
 
-  // Organic pattern-teaching shimmer on human turn
   const threatMap = new Map();
   if (humanCanAct) {
     const threats = getThreatCells(state, state.currentPlayer);
+    const legalMoves = getLegalMoves(state, state.currentPlayer);
     for (const item of threats) {
-      // Only shimmer cells that the active player can legally interact with
-      const legalForCell = getLegalMoves(state, state.currentPlayer).some(
-        (m) => m.cell === item.cell,
-      );
-      if (legalForCell) {
+      if (legalMoves.some((m) => m.cell === item.cell)) {
         threatMap.set(item.cell, item.kind);
       }
     }
@@ -732,7 +675,6 @@ function renderBoard() {
     cellEl.classList.toggle('cell--hint-block', threatMap.get(i) === 'block');
     cellEl.disabled = gameOver || !humanCanAct;
 
-    // Accessible label
     if (topPiece) {
       const alt = getTokenConfig(theme, topPiece.player).alt[app.lang];
       cellEl.setAttribute('aria-label', `${i + 1}: ${alt}`);
@@ -740,7 +682,6 @@ function renderBoard() {
       cellEl.setAttribute('aria-label', `${i + 1}`);
     }
 
-    // Render stack cleanly
     cellEl.innerHTML = '';
     if (stack.length > 0) {
       const stackEl = document.createElement('div');
@@ -768,7 +709,6 @@ function renderBoard() {
         stackEl.appendChild(tokenEl);
       }
 
-      // Subtle stack dots showing pieces tucked underneath in Nesting mode
       if (stack.length > 1) {
         const badge = document.createElement('div');
         badge.className = 'stack-badge';
@@ -785,39 +725,17 @@ function renderBoard() {
   }
 }
 
-function renderCelebration() {
-  const state = app.state;
-  const strings = t();
-  const opp = getOpponent();
-
-  if (!isGameOver(state)) {
-    dom.celebrationDock.hidden = true;
-    return;
-  }
-
-  let message = strings.draw;
-  if (state.winner === 1) {
-    message = opp.isHuman ? strings.p1Win : strings.ellieWin;
-  } else if (state.winner === 2) {
-    message = opp.isHuman ? strings.p2Win : strings.opponentWin;
-  }
-
-  dom.celebrationMessage.textContent = message;
-  dom.celebrationDock.hidden = false;
-}
-
 function renderAll() {
   document.body.dataset.mode = app.modeId;
   document.body.dataset.opponent = app.opponentId;
   updateLocalization();
-  renderPlayerPanels();
-  renderTokenTrays();
+  renderCornerControls();
+  renderFlanks();
   renderBoard();
-  renderCelebration();
 }
 
 /* ==========================================================================
-   Core Move Execution, FX Triggers & AI Turn Scheduling
+   Core Move Execution, FX Triggers & AI Scheduling
    ========================================================================== */
 
 function clearAITimer() {
@@ -840,9 +758,7 @@ function syncWinLineCoords() {
 function executeMove(move) {
   const theme = getTheme();
   const { state: nextState, meta } = applyMove(app.state, move);
-  if (meta.illegal) {
-    return false;
-  }
+  if (meta.illegal) return false;
 
   app.state = nextState;
   app.lastPlaced = {
@@ -856,7 +772,7 @@ function executeMove(move) {
     ensureValidSelectedSize(2);
   }
 
-  // Trigger Infinity poof FX on the vanished piece's cell
+  // Infinity vanish poof
   if (meta.expiredCell !== null && meta.expiredCell !== undefined) {
     const expiredCenter = getCellCenter(meta.expiredCell);
     if (expiredCenter) {
@@ -864,7 +780,7 @@ function executeMove(move) {
     }
   }
 
-  // Trigger tactile themed landing burst (plus silent Nesting gobble cushion rings) on placed cell
+  // Tactile placement burst (+ Nesting gobble rings)
   const placedCenter = getCellCenter(meta.move.cell);
   if (placedCenter) {
     const playerColor = getPlayerColor(theme, meta.move.player);
@@ -887,14 +803,9 @@ function executeMove(move) {
     });
   }
 
-  // Update score on win
-  if (nextState.winner === 1 || nextState.winner === 2) {
-    app.scores[nextState.winner] += 1;
-  }
-
   renderAll();
 
-  // Win or Draw FX celebration
+  // Win celebration
   if (nextState.winner !== null && nextState.winLine) {
     const p1 = getCellCenter(nextState.winLine.cells[0]);
     const p2 = getCellCenter(nextState.winLine.cells[2]);
@@ -919,6 +830,7 @@ function executeMove(move) {
     return true;
   }
 
+  // Draw gentle bubbles
   if (nextState.isDraw) {
     fx.launchCelebration({
       style: theme.particleStyle,
@@ -928,7 +840,6 @@ function executeMove(move) {
     return true;
   }
 
-  // Schedule AI turn if opponent is AI and it's P2's turn
   if (!isHumanTurn(nextState)) {
     scheduleAITurn();
   }
@@ -945,8 +856,7 @@ function scheduleAITurn() {
 
   const gen = app.gameGen;
   app.aiThinking = true;
-  renderPlayerPanels();
-  renderTokenTrays();
+  renderFlanks();
   renderBoard();
 
   const delayMs = 420 + Math.floor(Math.random() * 160);
@@ -969,10 +879,9 @@ function scheduleAITurn() {
    Human Tap & Tactile Nesting Feedback
    ========================================================================== */
 
-function nudgeLargerNestingSlots(player, minSizeNeeded) {
+function nudgeLargerNestingSaucers(player, minSizeNeeded) {
   const tray = player === 1 ? dom.trayP1 : dom.trayP2;
-  const slots = tray.querySelectorAll('.tray-slot--nesting');
-  for (const slot of slots) {
+  for (const slot of tray.querySelectorAll('.saucer--nesting')) {
     const sz = Number(slot.dataset.size);
     if (sz >= minSizeNeeded && !slot.classList.contains('is-empty')) {
       slot.classList.remove('is-nudged');
@@ -991,7 +900,7 @@ function shakeCell(cellIndex) {
 }
 
 function handleCellTap(cellIndex) {
-  if (app.drag?.engaged) return;
+  if (app.drawerOpen || app.drag?.engaged) return;
   if (!isHumanTurn(app.state) || app.aiThinking || isGameOver(app.state)) return;
 
   const player = app.state.currentPlayer;
@@ -1003,18 +912,17 @@ function handleCellTap(cellIndex) {
     return;
   }
 
-  // Gentle kid-friendly visual hint in Nesting mode when tapping a cell that needs a bigger piece
   if (app.modeId === 'nesting') {
     const top = app.state.board[cellIndex];
     shakeCell(cellIndex);
     if (top && top.size < 3) {
-      nudgeLargerNestingSlots(player, top.size + 1);
+      nudgeLargerNestingSaucers(player, top.size + 1);
     }
   }
 }
 
 /* ==========================================================================
-   Unified Pointer Events Drag-and-Drop (Tray -> Board)
+   Unified Pointer Events Drag-and-Drop (Saucer -> Board)
    ========================================================================== */
 
 function updateDropCellHighlights(drag) {
@@ -1050,7 +958,7 @@ function showDragGhost(player, size, clientX, clientY) {
 
   const inner = document.createElement('div');
   inner.className = 'drag-ghost-inner';
-  inner.appendChild(createTrayTokenImages(theme, player));
+  inner.appendChild(createTokenImg(theme, player));
 
   dom.dragGhost.innerHTML = '';
   dom.dragGhost.appendChild(inner);
@@ -1059,9 +967,8 @@ function showDragGhost(player, size, clientX, clientY) {
 
 function cancelActiveDrag() {
   if (!app.drag) return;
-  const { sourceEl } = app.drag;
-  if (sourceEl) {
-    sourceEl.classList.remove('is-dragging');
+  if (app.drag.sourceEl) {
+    app.drag.sourceEl.classList.remove('is-dragging');
   }
   app.drag = null;
   document.body.classList.remove('is-dragging-token');
@@ -1070,8 +977,8 @@ function cancelActiveDrag() {
   updateDropCellHighlights(null);
 }
 
-function onTrayPointerDown(e) {
-  // Ignore secondary mouse buttons or concurrent drags
+function onSaucerPointerDown(e) {
+  if (app.drawerOpen) return;
   if (e.button !== 0 && e.pointerType === 'mouse') return;
   if (app.drag !== null) return;
 
@@ -1087,9 +994,8 @@ function onTrayPointerDown(e) {
     if (!app.state.reserves || app.state.reserves[player][size] <= 0) return;
     if (app.selectedSize[player] !== size) {
       app.selectedSize[player] = size;
-      // Update selection ring immediately without destroying slotEl mid-pointerdown
       const tray = player === 1 ? dom.trayP1 : dom.trayP2;
-      for (const s of tray.querySelectorAll('.tray-slot--nesting')) {
+      for (const s of tray.querySelectorAll('.saucer--nesting')) {
         s.classList.toggle('is-selected', Number(s.dataset.size) === size);
       }
       renderBoard();
@@ -1112,7 +1018,7 @@ function onTrayPointerDown(e) {
   try {
     slotEl.setPointerCapture(e.pointerId);
   } catch {
-    // Fallback gracefully if pointer capture is unsupported
+    // Graceful fallback
   }
 }
 
@@ -1136,12 +1042,8 @@ function onWindowPointerMove(e) {
   dom.dragGhost.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
 
   const hovered = getCellAtPoint(e.clientX, e.clientY);
-  if (hovered !== drag.hoveredCell) {
-    drag.hoveredCell = hovered;
-    updateDropCellHighlights(drag);
-  } else {
-    updateDropCellHighlights(drag);
-  }
+  drag.hoveredCell = hovered;
+  updateDropCellHighlights(drag);
 }
 
 function onWindowPointerUp(e) {
@@ -1170,7 +1072,7 @@ function onWindowPointerUp(e) {
       shakeCell(dropCell);
       const top = app.state.board[dropCell];
       if (top && top.size < 3) {
-        nudgeLargerNestingSlots(dropPlayer, top.size + 1);
+        nudgeLargerNestingSaucers(dropPlayer, top.size + 1);
       }
     }
   }
@@ -1180,17 +1082,13 @@ function onWindowPointerUp(e) {
    Game Controls (Reset, Theme, Mode, Opponent, Language)
    ========================================================================== */
 
-function startNewRound({ resetScores = false } = {}) {
+function startNewRound() {
   app.gameGen += 1;
   clearAITimer();
   cancelActiveDrag();
 
   fx.clearWinLine();
   fx.clearCelebration();
-
-  if (resetScores) {
-    app.scores = { 1: 0, 2: 0 };
-  }
 
   app.lastPlaced = null;
   app.selectedSize = { 1: 2, 2: 2 };
@@ -1204,14 +1102,13 @@ function selectTheme(themeId) {
   if (next.id === app.themeId) return;
 
   const wasAIThinking = app.aiThinking;
-  // Advance generation counter so any stale in-flight AI callback aborts cleanly
   app.gameGen += 1;
   clearAITimer();
   cancelActiveDrag();
 
   app.themeId = next.id;
   writeStorage(STORAGE_KEYS.theme, next.id);
-  app.lastPlaced = null; // Avoid replaying old placement bloom animations on theme switch
+  app.lastPlaced = null;
 
   applyThemeVisuals(next);
   renderAll();
@@ -1225,7 +1122,7 @@ function selectMode(modeId) {
   if (!MODES.some((m) => m.id === modeId) || modeId === app.modeId) return;
   app.modeId = modeId;
   writeStorage(STORAGE_KEYS.mode, modeId);
-  startNewRound({ resetScores: false });
+  startNewRound();
 }
 
 function selectOpponent(opponentId) {
@@ -1233,7 +1130,7 @@ function selectOpponent(opponentId) {
   if (next.id === app.opponentId) return;
   app.opponentId = next.id;
   writeStorage(STORAGE_KEYS.opponent, next.id);
-  startNewRound({ resetScores: true });
+  startNewRound();
 }
 
 function toggleLanguage() {
@@ -1247,14 +1144,25 @@ function toggleLanguage() {
    ========================================================================== */
 
 function bindEvents() {
-  // Board cell tap handlers
   for (let i = 0; i < dom.cells.length; i++) {
     dom.cells[i].addEventListener('click', () => handleCellTap(i));
   }
 
-  // Top bar utility buttons & Replay pill
-  dom.btnRestart.addEventListener('click', () => startNewRound());
-  dom.btnPlayAgain.addEventListener('click', () => startNewRound());
+  dom.btnDrawerOpen.addEventListener('click', openDrawer);
+  dom.opponentMedallion.addEventListener('click', openDrawer);
+  dom.btnDrawerClose.addEventListener('click', closeDrawer);
+  dom.drawerOverlay.addEventListener('click', (e) => {
+    if (e.target === dom.drawerOverlay) closeDrawer();
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && app.drawerOpen) {
+      closeDrawer();
+    }
+  });
+
+  dom.btnRestart.addEventListener('click', startNewRound);
+  dom.btnPlayAgain.addEventListener('click', startNewRound);
   dom.btnLang.addEventListener('click', toggleLanguage);
 
   // Unified pointer listeners for Drag-and-Drop
@@ -1263,16 +1171,19 @@ function bindEvents() {
   window.addEventListener('pointercancel', onWindowPointerUp);
   window.addEventListener('blur', cancelActiveDrag);
 
-  // Non-blocking global bubble popping during celebrations!
+  // Non-blocking global bubble popping during celebrations
   window.addEventListener('pointerdown', (e) => {
-    if (!isGameOver(app.state)) return;
-    if (e.target instanceof Element && e.target.closest('.toy-bar, .celebration-pill')) {
+    if (app.drawerOpen || !isGameOver(app.state)) return;
+    if (
+      e.target instanceof Element &&
+      e.target.closest('.corner-btn, .replay-pill, .opponent-medallion, .drawer-sheet')
+    ) {
       return;
     }
     fx.handlePointer(e.clientX, e.clientY);
   });
 
-  // Keep win line pixel-perfectly aligned on resize / iPad rotation
+  // Keep win line pixel-perfectly aligned on resize / rotation
   const handleResize = () => {
     if (app.resizeRaf !== null) cancelAnimationFrame(app.resizeRaf);
     app.resizeRaf = requestAnimationFrame(() => {
@@ -1288,11 +1199,13 @@ function bindEvents() {
 function registerServiceWorker() {
   if (
     'serviceWorker' in navigator &&
-    (window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
+    (window.location.protocol === 'https:' ||
+      window.location.hostname === 'localhost' ||
+      window.location.hostname === '127.0.0.1')
   ) {
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('./sw.js').catch(() => {
-        // Offline SW registration failed gracefully (e.g. restricted origin)
+        // Offline SW registration failed gracefully
       });
     });
   }
@@ -1303,13 +1216,13 @@ function registerServiceWorker() {
    ========================================================================== */
 
 function init() {
-  buildTopBar();
+  buildDrawerControls();
   bindEvents();
 
   const initialTheme = getTheme();
   applyThemeVisuals(initialTheme, { immediateBackdrop: true });
 
-  startNewRound({ resetScores: true });
+  startNewRound();
   registerServiceWorker();
 }
 

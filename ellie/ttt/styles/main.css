@@ -1,12 +1,13 @@
 /* ==========================================================================
-   Ellie's Storybook Tic-Tac-Toe Toybox — Tactile Picture-Book Stylesheet
-   100% Offline, Zero CDN, Zero Overflow (100dvh), Silent Visual Joy
+   Ellie's Storybook Tic-Tac-Toe Toybox — "Weniger, aber besser"
+   Dieter Rams Purity × Picture-Book Tactility
+   100% Silent, Zero CDN, Zero Overflow (100dvh)
    ========================================================================== */
 
 :root {
   --font-storybook: 'SF Pro Rounded', 'Nunito', 'Hiragino Maru Gothic ProN', 'Quicksand', ui-rounded, system-ui, -apple-system, sans-serif;
 
-  /* Default theme tokens (overridden dynamically by js/app.js from themes.js) */
+  /* Dynamic palette tokens (synced from js/themes.js) */
   --bg: #F8F2E7;
   --surface: rgba(255, 250, 244, 0.88);
   --grid-line: rgba(138, 114, 92, 0.36);
@@ -19,34 +20,18 @@
   --text: #4A3540;
   --ink: #382630;
 
-  /* Board frame inner margin so the 3x3 grid sits dead-center in painted surface */
   --board-inset: 10.5%;
 
-  /* Elevation & softness */
-  --shadow-soft: 0 6px 20px rgba(62, 36, 48, 0.10), 0 2px 6px rgba(62, 36, 48, 0.06);
-  --shadow-pill: 0 4px 14px rgba(62, 36, 48, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.9);
-  --shadow-board: 0 18px 44px rgba(52, 30, 40, 0.22), 0 6px 16px rgba(52, 30, 40, 0.12);
-  --shadow-token: 0 6px 12px rgba(48, 28, 38, 0.22), 0 2px 4px rgba(48, 28, 38, 0.14);
-  --shadow-lifted: 0 20px 32px rgba(48, 28, 38, 0.30), 0 8px 14px rgba(48, 28, 38, 0.16);
+  --shadow-board: 0 20px 48px rgba(52, 30, 40, 0.24), 0 6px 16px rgba(52, 30, 40, 0.12);
+  --shadow-glass: 0 6px 18px rgba(52, 30, 40, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.88);
+  --shadow-medallion: 0 10px 26px rgba(52, 30, 40, 0.18), 0 3px 8px rgba(52, 30, 40, 0.10);
 }
 
-/* Theme-specific inner board insets & tactile refinements */
-body[data-theme="garden"] {
-  --board-inset: 10.5%;
-}
-
-body[data-theme="teaparty"] {
-  --board-inset: 14%;
-}
-
-body[data-theme="coloring"] {
-  --board-inset: 9.5%;
-  --shadow-token: 0 3px 8px rgba(48, 38, 34, 0.12);
-}
-
-body[data-theme="patisserie"] {
-  --board-inset: 10.2%;
-}
+/* Per-theme exact board frame inner insets */
+body[data-theme="garden"] { --board-inset: 10.5%; }
+body[data-theme="teaparty"] { --board-inset: 14%; }
+body[data-theme="coloring"] { --board-inset: 9.5%; }
+body[data-theme="patisserie"] { --board-inset: 10.2%; }
 
 *,
 *::before,
@@ -86,7 +71,7 @@ button {
 
 button:focus-visible {
   outline: 3px solid var(--accent);
-  outline-offset: 2px;
+  outline-offset: 3px;
 }
 
 img {
@@ -100,7 +85,7 @@ img {
 }
 
 /* ==========================================================================
-   Lush Cross-Fading Tabletop Backdrop
+   Full-Bleed Cross-Fading Painted World
    ========================================================================== */
 
 .backdrop {
@@ -131,15 +116,67 @@ img {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(circle at 50% 48%, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.04) 55%, rgba(44, 24, 34, 0.14) 100%);
+    radial-gradient(circle at 50% 48%, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.02) 58%, rgba(44, 24, 34, 0.14) 100%);
   pointer-events: none;
 }
 
 /* ==========================================================================
-   Root 100dvh Toybox Shell
+   Whisper-Quiet Corner Glass Controls (⋯ Top-Left, ↻ Top-Right)
    ========================================================================== */
 
-.toybox {
+.corner-btn {
+  position: fixed;
+  top: max(12px, env(safe-area-inset-top));
+  z-index: 30;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+  background: rgba(255, 252, 248, 0.62);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1.5px solid rgba(255, 255, 255, 0.78);
+  box-shadow: var(--shadow-glass);
+  transition: transform 180ms cubic-bezier(0.34, 1.56, 0.64, 1),
+              opacity 260ms ease,
+              background-color 200ms ease,
+              box-shadow 200ms ease;
+}
+
+.corner-btn--menu {
+  left: max(12px, env(safe-area-inset-left));
+}
+
+.corner-btn--restart {
+  right: max(12px, env(safe-area-inset-right));
+}
+
+.corner-btn--restart.is-empty-board {
+  opacity: 0.45;
+}
+
+.corner-btn:hover {
+  background: rgba(255, 253, 250, 0.86);
+  transform: scale(1.06);
+}
+
+.corner-btn:active {
+  transform: scale(0.92);
+}
+
+.corner-icon {
+  width: 21px;
+  height: 21px;
+  display: block;
+}
+
+/* ==========================================================================
+   Serene Stage Layout — Portrait First (Zero Overflow!)
+   ========================================================================== */
+
+.stage {
   position: relative;
   z-index: 10;
   width: 100%;
@@ -149,632 +186,302 @@ img {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
+  justify-content: space-between;
+  gap: 10px;
   padding:
-    max(6px, env(safe-area-inset-top))
-    max(8px, env(safe-area-inset-right))
-    max(8px, env(safe-area-inset-bottom))
-    max(8px, env(safe-area-inset-left));
+    max(14px, env(safe-area-inset-top))
+    max(14px, env(safe-area-inset-right))
+    max(16px, env(safe-area-inset-bottom))
+    max(14px, env(safe-area-inset-left));
 }
 
-/* ==========================================================================
-   Top Quiet Toy Bar (44px+ Tactile Pill Targets)
-   ========================================================================== */
-
-.toy-bar {
+.flank {
   flex: 0 0 auto;
-  width: 100%;
-  max-width: 1120px;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 5px 8px;
-  padding: 5px 8px;
-  border-radius: 26px;
-  background: var(--surface);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  box-shadow: var(--shadow-pill);
-  border: 1.5px solid rgba(255, 255, 255, 0.8);
-}
-
-.bar-group {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.bar-divider {
-  display: none;
-  width: 1.5px;
-  height: 26px;
-  border-radius: 2px;
-  background: rgba(90, 62, 74, 0.14);
-  margin: 0 2px;
-}
-
-/* Narrow mobile order: Row 1 = Themes + Utils, Row 2 = Modes + Opponents */
-.bar-group--themes { order: 1; }
-.bar-group--utils { order: 2; }
-.bar-group--modes { order: 3; }
-.bar-group--opponents { order: 4; }
-
-.toy-btn {
   position: relative;
-  min-width: 44px;
-  min-height: 44px;
-  width: 44px;
-  height: 44px;
-  border-radius: 16px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(255, 255, 255, 0.72);
-  border: 2px solid rgba(255, 255, 255, 0.9);
-  box-shadow: 0 2px 6px rgba(58, 34, 46, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.95);
-  color: var(--ink);
-  transition: transform 160ms cubic-bezier(0.34, 1.56, 0.64, 1),
-              box-shadow 180ms ease,
-              background-color 180ms ease,
-              border-color 180ms ease;
 }
 
-.toy-btn:hover {
-  transform: translateY(-1px) scale(1.04);
-  background: rgba(255, 255, 255, 0.95);
+.flank--p2 {
+  min-height: 76px;
 }
 
-.toy-btn:active {
-  transform: scale(0.92);
-}
-
-.toy-btn[aria-checked="true"],
-.toy-btn.is-active {
-  background: #ffffff;
-  border-color: var(--accent);
-  box-shadow:
-    0 0 0 3px var(--accent-soft),
-    0 5px 12px rgba(58, 34, 46, 0.14);
-  transform: translateY(-1px) scale(1.04);
-}
-
-/* Theme Swatch Button */
-.toy-btn--theme {
-  overflow: hidden;
-  padding: 3px;
-}
-
-.theme-swatch-dot {
-  width: 34px;
-  height: 34px;
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 19px;
-  line-height: 1;
-  background: linear-gradient(145deg, var(--swatch-a, #fde2ee), var(--swatch-b, #fff5eb));
-  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.8), inset 0 -2px 4px rgba(0, 0, 0, 0.08);
-}
-
-/* Mode Icon Pill */
-.toy-btn--mode {
-  color: var(--ink);
-}
-
-.toy-btn--mode[aria-checked="true"] {
-  color: var(--accent);
-  background: linear-gradient(180deg, #ffffff 0%, var(--accent-soft) 100%);
-}
-
-.mode-svg {
-  width: 24px;
-  height: 24px;
-  display: block;
-}
-
-/* Opponent Portrait Chip */
-.toy-btn--opponent {
-  padding: 2px;
-  border-radius: 50%;
-  overflow: visible;
-}
-
-.opponent-chip-img {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  object-fit: cover;
-  background: rgba(255, 255, 255, 0.7);
-}
-
-.opponent-chip-svg {
-  width: 26px;
-  height: 26px;
-  color: var(--ink);
-}
-
-.toy-btn--opponent[aria-checked="true"] .opponent-chip-svg {
-  color: var(--accent);
-}
-
-/* Utility Buttons (Restart & EN/FR) */
-.ui-icon {
-  width: 21px;
-  height: 21px;
-  display: block;
-}
-
-.toy-btn--lang {
-  font-weight: 800;
-  font-size: 13px;
-  letter-spacing: 0.04em;
-  color: var(--ink);
-  background: linear-gradient(180deg, #ffffff 0%, var(--accent-soft) 100%);
-}
-
-.lang-code {
-  line-height: 1;
+.flank--p1 {
+  min-height: 82px;
 }
 
 /* ==========================================================================
-   Main Play Arena — Portrait First (Zero Overflow!)
+   Floating Expressive Opponent Medallion (1P Mode — Zero Card Box!)
    ========================================================================== */
 
-.arena {
-  flex: 1 1 0;
-  min-height: 0;
-  width: 100%;
-  max-width: 1180px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-}
-
-/* Portrait Order: P2 at top, Board in middle, P1 (Ellie) at bottom */
-.player-panel--p2 { order: 1; }
-.board-stage { order: 2; }
-.player-panel--p1 { order: 3; }
-
-/* ==========================================================================
-   Player Panels (Portraits, Emotion Animations, Stars & Token Trays)
-   ========================================================================== */
-
-.player-panel {
-  flex: 0 0 auto;
-  width: 100%;
-  max-width: 520px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 6px 10px;
-  border-radius: 24px;
-  background: var(--surface);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 2px solid rgba(255, 255, 255, 0.85);
-  box-shadow: var(--shadow-soft);
-  transition: transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1),
-              box-shadow 260ms ease,
-              border-color 260ms ease,
-              opacity 260ms ease;
-}
-
-.player-panel--p1.is-active-turn {
-  border-color: var(--p1);
-  box-shadow:
-    0 0 0 3px color-mix(in srgb, var(--p1) 24%, transparent),
-    0 10px 26px color-mix(in srgb, var(--p1) 26%, rgba(50, 26, 36, 0.14));
-}
-
-.player-panel--p2.is-active-turn {
-  border-color: var(--p2);
-  box-shadow:
-    0 0 0 3px color-mix(in srgb, var(--p2) 24%, transparent),
-    0 10px 26px color-mix(in srgb, var(--p2) 26%, rgba(50, 26, 36, 0.14));
-}
-
-.player-panel:not(.is-active-turn):not(.is-winner) {
-  opacity: 0.88;
-}
-
-.player-panel.is-winner {
-  border-color: #F6BE42;
-  box-shadow:
-    0 0 0 4px rgba(246, 190, 66, 0.34),
-    0 12px 28px rgba(246, 190, 66, 0.30);
-}
-
-.player-identity {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  flex-shrink: 0;
-}
-
-/* Portrait Card & Glow */
-.portrait-card {
+.opponent-medallion {
   position: relative;
-  width: 52px;
-  height: 52px;
-  flex: 0 0 auto;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
   display: grid;
   place-items: center;
+  transition: transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1), opacity 240ms ease;
 }
 
-.portrait-glow {
+.opponent-medallion:hover {
+  transform: scale(1.05);
+}
+
+.opponent-medallion:active {
+  transform: scale(0.94);
+}
+
+.medallion-halo {
   position: absolute;
-  inset: -6px;
+  inset: -9px;
   border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--p2) 48%, transparent) 0%, transparent 72%);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 280ms ease, transform 280ms ease;
+  transition: opacity 280ms ease;
 }
 
-.portrait-card--p1 .portrait-glow {
-  background: radial-gradient(circle, color-mix(in srgb, var(--p1) 45%, transparent) 0%, transparent 72%);
-}
-
-.portrait-card--p2 .portrait-glow {
-  background: radial-gradient(circle, color-mix(in srgb, var(--p2) 45%, transparent) 0%, transparent 72%);
-}
-
-.player-panel.is-active-turn .portrait-glow {
+.opponent-medallion.is-active-turn .medallion-halo {
   opacity: 1;
-  animation: portraitPulseGlow 2.2s ease-in-out infinite;
+  animation: softHaloPulse 2s ease-in-out infinite;
 }
 
-.portrait-frame {
+.opponent-medallion.is-winner .medallion-halo {
+  opacity: 1;
+  background: radial-gradient(circle, rgba(246, 190, 66, 0.56) 0%, transparent 72%);
+  animation: softHaloPulse 1.6s ease-in-out infinite;
+}
+
+.medallion-ring {
   position: relative;
   width: 100%;
   height: 100%;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #ffffff 0%, var(--accent-soft) 100%);
-  border: 2.5px solid #ffffff;
-  box-shadow: 0 4px 12px rgba(58, 34, 46, 0.16);
+  background: radial-gradient(circle at 35% 28%, rgba(255, 255, 255, 0.94) 0%, color-mix(in srgb, var(--accent-soft) 72%, rgba(255, 255, 255, 0.85)) 100%);
+  border: 2.5px solid rgba(255, 255, 255, 0.92);
+  box-shadow: var(--shadow-medallion);
   overflow: hidden;
   display: grid;
   place-items: center;
-  transition: transform 240ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: border-color 260ms ease, box-shadow 260ms ease;
 }
 
-.portrait-img {
+.opponent-medallion.is-active-turn .medallion-ring {
+  border-color: var(--p2);
+}
+
+.opponent-medallion.is-winner .medallion-ring {
+  border-color: #F6BE42;
+}
+
+.medallion-img {
   width: 94%;
   height: 94%;
   object-fit: contain;
   transform-origin: center bottom;
 }
 
-.portrait-human-badge {
-  width: 100%;
-  height: 100%;
-  display: grid;
-  place-items: center;
-  color: var(--p2);
-  background: radial-gradient(circle at 35% 30%, #ffffff 0%, color-mix(in srgb, var(--p2) 20%, #ffffff) 100%);
-}
-
-.human-svg {
-  width: 72%;
-  height: 72%;
-}
-
-/* Tiny token emblem pinned on portrait corner */
-.portrait-token-badge {
-  position: absolute;
-  right: -4px;
-  bottom: -3px;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  background: #ffffff;
-  border: 2px solid #ffffff;
-  box-shadow: 0 2px 6px rgba(48, 28, 38, 0.22);
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-}
-
-.portrait-token-badge img {
-  width: 90%;
-  height: 90%;
-  object-fit: contain;
-}
-
-/* Thinking Dots (3 bouncing pastel dots) */
+/* Thinking Dots (3 gentle floating pastel dots) */
 .thinking-dots {
   position: absolute;
-  top: -8px;
+  top: -6px;
   right: -14px;
   display: flex;
   align-items: center;
-  gap: 3px;
-  padding: 4px 6px;
-  border-radius: 12px;
-  background: #ffffff;
-  box-shadow: 0 3px 10px rgba(52, 30, 42, 0.16);
+  gap: 3.5px;
+  padding: 5px 7px;
+  border-radius: 999px;
+  background: rgba(255, 253, 250, 0.94);
+  box-shadow: 0 4px 12px rgba(52, 30, 42, 0.16);
   opacity: 0;
   transform: scale(0.6) translateY(4px);
   pointer-events: none;
-  transition: opacity 200ms ease, transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: opacity 200ms ease, transform 240ms cubic-bezier(0.34, 1.56, 0.64, 1);
   z-index: 6;
 }
 
 .thinking-dots span {
-  width: 5px;
-  height: 5px;
+  width: 5.5px;
+  height: 5.5px;
   border-radius: 50%;
   background: var(--p2);
 }
 
-.portrait-card[data-emotion="thinking"] .thinking-dots {
+.opponent-medallion[data-emotion="thinking"] .thinking-dots {
   opacity: 1;
   transform: scale(1) translateY(0);
 }
 
-.portrait-card[data-emotion="thinking"] .thinking-dots span:nth-child(1) {
+.opponent-medallion[data-emotion="thinking"] .thinking-dots span:nth-child(1) {
   animation: dotBounce 900ms ease-in-out infinite 0ms;
 }
-.portrait-card[data-emotion="thinking"] .thinking-dots span:nth-child(2) {
+.opponent-medallion[data-emotion="thinking"] .thinking-dots span:nth-child(2) {
   animation: dotBounce 900ms ease-in-out infinite 150ms;
 }
-.portrait-card[data-emotion="thinking"] .thinking-dots span:nth-child(3) {
+.opponent-medallion[data-emotion="thinking"] .thinking-dots span:nth-child(3) {
   animation: dotBounce 900ms ease-in-out infinite 300ms;
 }
 
-/* Expressive Emotion Ornaments (nervous drop, excited star, win crown) */
+/* Expressive Emotion Ornaments */
 .emotion-ornament {
   position: absolute;
   top: -6px;
   left: -6px;
-  font-size: 16px;
+  font-size: 18px;
   line-height: 1;
   opacity: 0;
   transform: scale(0.4);
   pointer-events: none;
   transition: opacity 200ms ease, transform 240ms cubic-bezier(0.34, 1.56, 0.64, 1);
-  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.18));
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.18));
   z-index: 6;
 }
 
-.portrait-card[data-emotion="nervous"] .emotion-ornament::after {
-  content: '💧';
-}
-.portrait-card[data-emotion="excited"] .emotion-ornament::after {
-  content: '✨';
-}
-.portrait-card[data-emotion="win"] .emotion-ornament::after {
-  content: '👑';
-}
-.portrait-card[data-emotion="lose"] .emotion-ornament::after {
-  content: '💫';
-}
-.portrait-card[data-emotion="draw"] .emotion-ornament::after {
-  content: '🌟';
-}
+.opponent-medallion[data-emotion="nervous"] .emotion-ornament::after { content: '💧'; }
+.opponent-medallion[data-emotion="excited"] .emotion-ornament::after { content: '✨'; }
+.opponent-medallion[data-emotion="win"] .emotion-ornament::after { content: '👑'; }
+.opponent-medallion[data-emotion="lose"] .emotion-ornament::after { content: '💫'; }
+.opponent-medallion[data-emotion="draw"] .emotion-ornament::after { content: '🌟'; }
 
-.portrait-card[data-emotion="nervous"] .emotion-ornament,
-.portrait-card[data-emotion="excited"] .emotion-ornament,
-.portrait-card[data-emotion="win"] .emotion-ornament,
-.portrait-card[data-emotion="lose"] .emotion-ornament,
-.portrait-card[data-emotion="draw"] .emotion-ornament {
+.opponent-medallion[data-emotion="nervous"] .emotion-ornament,
+.opponent-medallion[data-emotion="excited"] .emotion-ornament,
+.opponent-medallion[data-emotion="win"] .emotion-ornament,
+.opponent-medallion[data-emotion="lose"] .emotion-ornament,
+.opponent-medallion[data-emotion="draw"] .emotion-ornament {
   opacity: 1;
   transform: scale(1);
 }
 
-/* Portrait Dynamic Emotion Motion States */
-.player-panel.is-active-turn .portrait-card[data-emotion="idle"] .portrait-frame {
-  animation: gentleBounce 2.1s ease-in-out infinite;
+/* Dynamic Emotion Motion States */
+.opponent-medallion[data-emotion="idle"] .medallion-ring {
+  animation: calmFloat 3.4s ease-in-out infinite;
 }
-
-.portrait-card[data-emotion="thinking"] .portrait-frame {
+.opponent-medallion[data-emotion="thinking"] .medallion-ring {
   animation: thinkingTilt 1.2s ease-in-out infinite;
 }
-
-.portrait-card[data-emotion="nervous"] .portrait-frame {
+.opponent-medallion[data-emotion="nervous"] .medallion-ring {
   animation: nervousTremble 340ms ease-in-out infinite;
   border-color: #8FC8FF;
 }
-
-.portrait-card[data-emotion="nervous"] .portrait-img {
+.opponent-medallion[data-emotion="nervous"] .medallion-img {
   transform: scale(1.06);
 }
-
-.portrait-card[data-emotion="excited"] .portrait-frame {
+.opponent-medallion[data-emotion="excited"] .medallion-ring {
   animation: excitedHop 720ms ease-in-out infinite;
 }
-
-.portrait-card[data-emotion="win"] .portrait-frame {
+.opponent-medallion[data-emotion="win"] .medallion-ring {
   animation: victoryHop 780ms cubic-bezier(0.34, 1.56, 0.64, 1) infinite;
-  border-color: #F6BE42;
 }
-
-.portrait-card[data-emotion="lose"] .portrait-frame {
+.opponent-medallion[data-emotion="lose"] .medallion-ring {
   animation: sweetBlushWobble 1.6s ease-in-out infinite;
 }
-
-.portrait-card[data-emotion="draw"] .portrait-frame {
+.opponent-medallion[data-emotion="draw"] .medallion-ring {
   animation: drawSway 1.5s ease-in-out infinite;
 }
 
-/* Player Stars & Turn Pill */
-.player-meta {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 3px;
-  min-width: 0;
-}
-
-.win-stars {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  min-height: 18px;
-}
-
-.star-pip {
-  width: 15px;
-  height: 15px;
-  color: rgba(120, 92, 102, 0.22);
-  transition: transform 280ms cubic-bezier(0.34, 1.56, 0.64, 1), color 220ms ease;
-}
-
-.star-pip.is-earned {
-  color: #F7B733;
-  filter: drop-shadow(0 1px 2px rgba(230, 150, 20, 0.45));
-  animation: starPop 420ms cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-.star-overflow {
-  font-size: 11px;
-  font-weight: 800;
-  color: #D48A14;
-  margin-left: 2px;
-}
-
-.turn-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 2px 8px;
-  border-radius: 999px;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.01em;
-  background: rgba(255, 255, 255, 0.65);
-  color: var(--text);
-  opacity: 0.55;
-  transition: opacity 220ms ease, background-color 220ms ease, transform 220ms ease;
-  white-space: nowrap;
-}
-
-.turn-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: currentColor;
-}
-
-.player-panel--p1.is-active-turn .turn-pill {
-  opacity: 1;
-  background: color-mix(in srgb, var(--p1) 18%, #ffffff);
-  color: color-mix(in srgb, var(--p1) 82%, var(--ink));
-}
-
-.player-panel--p2.is-active-turn .turn-pill {
-  opacity: 1;
-  background: color-mix(in srgb, var(--p2) 18%, #ffffff);
-  color: color-mix(in srgb, var(--p2) 82%, var(--ink));
-}
-
-.player-panel.is-active-turn .turn-dot {
-  animation: turnDotPulse 1.4s ease-in-out infinite;
-}
-
 /* ==========================================================================
-   Physical Token Trays (Tap-to-Select & Drag-and-Drop!)
+   Subtle Translucent Token Saucers (Zero Card Box!)
    ========================================================================== */
 
-.token-tray {
+.saucer-tray {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
-  gap: 6px;
-  flex-shrink: 0;
+  justify-content: center;
+  gap: 12px;
+  transition: opacity 240ms ease;
 }
 
-.tray-slot {
-  position: relative;
-  width: 54px;
-  height: 54px;
-  border-radius: 18px;
-  background: rgba(255, 255, 255, 0.72);
-  border: 2px solid rgba(255, 255, 255, 0.92);
-  box-shadow: inset 0 2px 5px rgba(72, 46, 56, 0.08), 0 3px 8px rgba(72, 46, 56, 0.08);
+.saucer-tray.is-waiting {
+  opacity: 0.62;
+}
+
+.saucer-item {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  gap: 5px;
+}
+
+.saucer {
+  position: relative;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 36% 30%, rgba(255, 255, 255, 0.78) 0%, rgba(255, 252, 248, 0.44) 100%);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1.5px solid rgba(255, 255, 255, 0.84);
+  box-shadow: 0 8px 22px rgba(52, 30, 40, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  display: grid;
+  place-items: center;
   touch-action: none;
   cursor: grab;
-  transition: transform 180ms cubic-bezier(0.34, 1.56, 0.64, 1),
-              border-color 180ms ease,
-              box-shadow 180ms ease,
-              opacity 180ms ease;
+  transition: transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1),
+              box-shadow 240ms ease,
+              border-color 220ms ease,
+              opacity 200ms ease;
 }
 
-.tray-slot--single {
+.saucer--nesting {
   width: 60px;
-  height: 56px;
+  height: 60px;
 }
 
-.tray-slot--nesting {
-  width: 52px;
-  height: 58px;
-  padding-bottom: 10px;
-}
-
-.tray-slot:active {
+.saucer:active {
   cursor: grabbing;
 }
 
-.tray-slot.is-interactive:hover {
-  transform: translateY(-2px) scale(1.05);
-  background: #ffffff;
+.saucer.is-interactive:hover {
+  transform: translateY(-2px) scale(1.06);
+  background: radial-gradient(circle at 36% 30%, rgba(255, 255, 255, 0.92) 0%, rgba(255, 252, 248, 0.64) 100%);
 }
 
-.tray-slot.is-selected {
-  background: #ffffff;
-  border-color: var(--accent);
-  box-shadow:
-    0 0 0 3px var(--accent-soft),
-    0 6px 14px rgba(58, 34, 46, 0.14);
-  transform: translateY(-2px) scale(1.04);
-}
-
-.player-panel--p1 .tray-slot.is-selected {
+/* Warm Luminous Turn Halo (Zero Text Turn Indicator!) */
+.saucer-tray--p1 .saucer.is-active-turn.is-selected {
   border-color: var(--p1);
+  background: radial-gradient(circle at 36% 30%, rgba(255, 255, 255, 0.92) 0%, color-mix(in srgb, var(--p1) 14%, rgba(255, 255, 255, 0.68)) 100%);
   box-shadow:
-    0 0 0 3px color-mix(in srgb, var(--p1) 25%, transparent),
-    0 6px 14px rgba(58, 34, 46, 0.14);
+    0 0 0 4px color-mix(in srgb, var(--p1) 26%, transparent),
+    0 0 26px color-mix(in srgb, var(--p1) 42%, transparent),
+    0 10px 22px rgba(52, 30, 40, 0.16);
+  transform: scale(1.06);
 }
 
-.player-panel--p2 .tray-slot.is-selected {
+.saucer-tray--p2 .saucer.is-active-turn.is-selected {
   border-color: var(--p2);
+  background: radial-gradient(circle at 36% 30%, rgba(255, 255, 255, 0.92) 0%, color-mix(in srgb, var(--p2) 14%, rgba(255, 255, 255, 0.68)) 100%);
   box-shadow:
-    0 0 0 3px color-mix(in srgb, var(--p2) 25%, transparent),
-    0 6px 14px rgba(58, 34, 46, 0.14);
+    0 0 0 4px color-mix(in srgb, var(--p2) 26%, transparent),
+    0 0 26px color-mix(in srgb, var(--p2) 42%, transparent),
+    0 10px 22px rgba(52, 30, 40, 0.16);
+  transform: scale(1.06);
 }
 
-.tray-slot.is-readonly {
+.saucer.is-readonly {
   cursor: default;
   touch-action: auto;
 }
 
-.tray-slot.is-empty {
-  opacity: 0.34;
+.saucer.is-empty {
+  opacity: 0.28;
   cursor: default;
   pointer-events: none;
-  filter: grayscale(0.6);
+  filter: grayscale(0.65);
 }
 
-.tray-slot.is-dragging .tray-token-visual {
-  opacity: 0.28;
-  transform: scale(0.88);
+.saucer.is-dragging .saucer-visual {
+  opacity: 0.24;
+  transform: scale(0.86);
 }
 
-.tray-slot.is-nudged {
-  animation: trayNudge 460ms cubic-bezier(0.34, 1.56, 0.64, 1);
+.saucer.is-nudged {
+  animation: saucerNudge 460ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-/* Proportional sizes inside Nesting tray: 54%, 74%, 94% */
-.tray-token-visual {
+/* Proportional Token Scales in Nesting Saucers: 54%, 74%, 94% */
+.saucer-visual {
   position: relative;
   width: 82%;
   height: 82%;
@@ -784,64 +491,124 @@ img {
   transition: opacity 150ms ease, transform 180ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-.tray-slot--nesting[data-size="1"] .tray-token-visual {
-  width: 54%;
-  height: 54%;
-}
-.tray-slot--nesting[data-size="2"] .tray-token-visual {
-  width: 74%;
-  height: 74%;
-}
-.tray-slot--nesting[data-size="3"] .tray-token-visual {
-  width: 94%;
-  height: 94%;
-}
+.saucer--nesting[data-size="1"] .saucer-visual { width: 54%; height: 54%; }
+.saucer--nesting[data-size="2"] .saucer-visual { width: 74%; height: 74%; }
+.saucer--nesting[data-size="3"] .saucer-visual { width: 94%; height: 94%; }
 
-.tray-token-visual img {
+.saucer-visual img {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: contain;
-  filter: drop-shadow(0 3px 5px rgba(48, 28, 38, 0.18));
+  filter: drop-shadow(0 4px 7px rgba(48, 28, 38, 0.20));
 }
 
-.player-panel.is-active-turn .tray-slot.is-interactive:not(.is-empty):not(.is-dragging) .tray-token-visual {
-  animation: trayReadyFloat 2.4s ease-in-out infinite;
+.saucer.is-active-turn.is-interactive:not(.is-empty):not(.is-dragging) .saucer-visual {
+  animation: saucerReadyFloat 2.4s ease-in-out infinite;
 }
 
-/* Nesting 2-pip count dots */
-.tray-pips {
-  position: absolute;
-  bottom: 4px;
-  left: 50%;
-  transform: translateX(-50%);
+/* Tiny 2-dot count pips directly below Nesting saucers */
+.saucer-pips {
   display: flex;
   align-items: center;
-  gap: 4px;
+  justify-content: center;
+  gap: 5px;
+  height: 8px;
   pointer-events: none;
 }
 
-.tray-pip {
-  width: 6px;
-  height: 6px;
+.saucer-pip {
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
-  background: rgba(96, 68, 78, 0.20);
+  background: rgba(255, 255, 255, 0.45);
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 1px 4px rgba(48, 28, 38, 0.22);
   transition: background-color 200ms ease, transform 200ms ease;
 }
 
-.player-panel--p1 .tray-pip.is-filled {
+.saucer-tray--p1 .saucer-pip.is-filled {
   background: var(--p1);
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.8);
 }
 
-.player-panel--p2 .tray-pip.is-filled {
+.saucer-tray--p2 .saucer-pip.is-filled {
   background: var(--p2);
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.8);
 }
 
 /* ==========================================================================
-   Center Tactile Board Stage (Container-Query Exact Square, Zero Overflow)
+   Calm Zero-Reading Iconic Play-Again Pill (Win / Draw)
+   ========================================================================== */
+
+.replay-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 62px;
+  padding: 8px 10px 8px 14px;
+  border-radius: 999px;
+  background: rgba(255, 252, 248, 0.92);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 2px solid rgba(255, 255, 255, 0.96);
+  box-shadow:
+    0 0 0 4px color-mix(in srgb, var(--accent) 26%, transparent),
+    0 14px 34px rgba(52, 30, 42, 0.22);
+  animation: replayPopIn 460ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  transition: transform 180ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 200ms ease;
+}
+
+.replay-pill:hover {
+  transform: translateY(-2px) scale(1.05);
+}
+
+.replay-pill:active {
+  transform: scale(0.94);
+}
+
+.replay-tokens {
+  display: inline-flex;
+  align-items: center;
+}
+
+.replay-token-img {
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 6px rgba(48, 28, 38, 0.20));
+}
+
+.replay-tokens--draw .replay-token-img {
+  width: 34px;
+  height: 34px;
+}
+
+.replay-tokens--draw .replay-token-img + .replay-token-img {
+  margin-left: -8px;
+}
+
+.replay-icon-wrap {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #ffffff;
+  background: linear-gradient(135deg, var(--accent) 0%, color-mix(in srgb, var(--win-line) 75%, #ffa2cc) 100%);
+  box-shadow:
+    0 5px 14px color-mix(in srgb, var(--accent) 44%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+.replay-icon {
+  width: 23px;
+  height: 23px;
+  display: block;
+}
+
+/* ==========================================================================
+   Center Hero Board (Proud, Bigger, Exact Container-Query Square)
    ========================================================================== */
 
 .board-stage {
@@ -867,13 +634,12 @@ img {
 
 .board-frame {
   position: relative;
-  width: min(100cqw, 100cqh, 580px);
-  height: min(100cqw, 100cqh, 580px);
+  width: min(100cqw, 100cqh, 660px);
+  height: min(100cqw, 100cqh, 660px);
   border-radius: clamp(22px, 5.5%, 38px);
   box-shadow: var(--shadow-board);
   overflow: hidden;
   background-color: var(--bg);
-  transition: transform 280ms ease;
 }
 
 .board-bg-img {
@@ -909,7 +675,6 @@ img {
 
 body[data-theme="coloring"] .grid-stroke {
   stroke-width: 3.4;
-  stroke-dasharray: 280 0;
 }
 
 .board-grid {
@@ -923,7 +688,7 @@ body[data-theme="coloring"] .grid-stroke {
 }
 
 /* ==========================================================================
-   Board Cells, Organic Pattern Shimmer, Drag Drop Targets & Tokens
+   Board Cells, Threat Shimmer, Drop Targets & Physical Tokens
    ========================================================================== */
 
 .cell {
@@ -949,7 +714,7 @@ body[data-theme="coloring"] .grid-stroke {
   transform: scale(0.96);
 }
 
-/* Subtle Organic Pattern-Teaching Shimmer (Win / Block Threats) */
+/* Organic Pattern-Teaching Shimmer */
 .cell::before {
   content: '';
   position: absolute;
@@ -974,7 +739,7 @@ body[data-theme="coloring"] .grid-stroke {
   animation: organicShimmer 2.9s ease-in-out infinite;
 }
 
-/* Drag-and-Drop Hover Ring */
+/* Drag-and-Drop Legal & Hover Rings */
 .cell::after {
   content: '';
   position: absolute;
@@ -987,8 +752,8 @@ body[data-theme="coloring"] .grid-stroke {
 }
 
 body.is-dragging-token .cell.cell--drop-legal::after {
-  opacity: 0.65;
-  border-color: color-mix(in srgb, var(--accent) 55%, #ffffff);
+  opacity: 0.68;
+  border-color: color-mix(in srgb, var(--accent) 58%, #ffffff);
   background: rgba(255, 255, 255, 0.14);
 }
 
@@ -1001,20 +766,18 @@ body.is-dragging-token .cell.cell--drop-hover::after {
   box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 36%, transparent);
 }
 
-/* Winning cell warm halo */
 .cell.cell--win-member::before {
   opacity: 1;
-  background: radial-gradient(circle, rgba(255, 232, 148, 0.52) 0%, transparent 74%);
+  background: radial-gradient(circle, rgba(255, 232, 148, 0.50) 0%, transparent 74%);
   box-shadow: none;
   animation: winCellPulse 1.8s ease-in-out infinite;
 }
 
-/* Gentle shake on illegal tap (e.g. Nesting piece too small) */
 .cell.cell--shake {
   animation: cellGentleShake 300ms ease-in-out;
 }
 
-/* Token Stack Layer inside Cell */
+/* Token Stack inside Cell */
 .cell-stack {
   position: relative;
   width: 100%;
@@ -1035,20 +798,10 @@ body.is-dragging-token .cell.cell--drop-hover::after {
 }
 
 /* Nesting Mode Proportional Scales: Small 56%, Medium 76%, Large 94% */
-body[data-mode="nesting"] .token[data-size="1"] {
-  width: 56%;
-  height: 56%;
-}
-body[data-mode="nesting"] .token[data-size="2"] {
-  width: 76%;
-  height: 76%;
-}
-body[data-mode="nesting"] .token[data-size="3"] {
-  width: 94%;
-  height: 94%;
-}
+body[data-mode="nesting"] .token[data-size="1"] { width: 56%; height: 56%; }
+body[data-mode="nesting"] .token[data-size="2"] { width: 76%; height: 76%; }
+body[data-mode="nesting"] .token[data-size="3"] { width: 94%; height: 94%; }
 
-/* Covered pieces underneath a gobbled piece */
 .token--under {
   opacity: 0.42;
   filter: saturate(0.75) blur(0.4px);
@@ -1072,7 +825,7 @@ body[data-mode="nesting"] .token[data-size="3"] {
   filter: drop-shadow(0 5px 8px rgba(48, 28, 38, 0.22));
 }
 
-/* Coloring Book Magic: Crisp Ink Drawing Base -> Radial Watercolor Wash Blooming On Top */
+/* Coloring Book Magic: Ink Base -> Radial Watercolor Bloom */
 .token--coloring .token-img--line {
   z-index: 1;
   filter: drop-shadow(0 3px 5px rgba(36, 26, 22, 0.14));
@@ -1088,7 +841,6 @@ body[data-mode="nesting"] .token[data-size="3"] {
   animation: watercolorBloom 680ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* Juicy Tactile Landing Animations */
 .token--land {
   animation: tokenLand 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
@@ -1097,7 +849,7 @@ body[data-mode="nesting"] .token[data-size="3"] {
   animation: tokenGobble 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* Stack indicator pips on bottom-right of cell when pieces are nested underneath */
+/* Subtle Stack Indicator Pips for Covered Nesting Pieces */
 .stack-badge {
   position: absolute;
   right: 7%;
@@ -1121,7 +873,7 @@ body[data-mode="nesting"] .token[data-size="3"] {
 .stack-badge-dot--p1 { background: var(--p1); }
 .stack-badge-dot--p2 { background: var(--p2); }
 
-/* Infinity Mode Expiring Piece: Gentle Rocking Wiggle + Dashed Fading Ring */
+/* Infinity Expiring Cue */
 .token--expiring {
   animation: expiringWiggle 1.15s ease-in-out infinite;
 }
@@ -1141,68 +893,221 @@ body[data-mode="nesting"] .token[data-size="3"] {
 }
 
 /* ==========================================================================
-   Floating Non-Blocking Celebration & Play Again Pill
+   Frosted Toy-Box Drawer (Calm Centered Storybook Sheet)
    ========================================================================== */
 
-.celebration-dock {
+.drawer-overlay {
   position: fixed;
-  left: 50%;
-  bottom: max(12px, env(safe-area-inset-bottom));
-  transform: translateX(-50%);
-  z-index: 50;
-  pointer-events: none;
-  max-width: calc(100vw - 20px);
+  inset: 0;
+  z-index: 70;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(38, 22, 30, 0.24);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  animation: overlayFadeIn 200ms ease both;
 }
 
-.celebration-pill {
-  pointer-events: auto;
+.drawer-sheet {
+  position: relative;
+  width: min(332px, calc(100vw - 28px));
+  max-height: calc(100dvh - 36px);
+  overflow: auto;
+  padding: 50px 20px 18px;
+  border-radius: 32px;
+  background: rgba(255, 251, 247, 0.90);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1.5px solid rgba(255, 255, 255, 0.94);
+  box-shadow:
+    0 24px 60px rgba(42, 22, 32, 0.26),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  animation: sheetPopIn 260ms cubic-bezier(0.34, 1.45, 0.64, 1) both;
+}
+
+.drawer-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+  opacity: 0.68;
+  transition: opacity 160ms ease, background-color 160ms ease, transform 160ms ease;
+}
+
+.drawer-close:hover {
+  opacity: 1;
+  background: rgba(74, 53, 64, 0.08);
+}
+
+.drawer-close:active {
+  transform: scale(0.90);
+}
+
+.drawer-close-icon {
+  width: 20px;
+  height: 20px;
+}
+
+.drawer-section {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.drawer-row {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 12px;
-  padding: 8px 10px 8px 18px;
-  border-radius: 999px;
-  background: rgba(255, 252, 248, 0.95);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 2.5px solid rgba(255, 255, 255, 0.98);
-  box-shadow:
-    0 0 0 3px color-mix(in srgb, var(--accent) 28%, transparent),
-    0 14px 36px rgba(48, 26, 38, 0.24);
-  animation: celebrationPopIn 460ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
 
-.celebration-message {
-  font-size: clamp(13px, 3.4vw, 18px);
-  font-weight: 800;
+.drawer-divider {
+  width: 72%;
+  height: 1px;
+  background: rgba(90, 62, 74, 0.12);
+}
+
+.drawer-btn {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  min-width: 48px;
+  min-height: 48px;
+  border-radius: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.78);
+  border: 2px solid rgba(255, 255, 255, 0.96);
+  box-shadow: 0 3px 10px rgba(58, 34, 46, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.96);
   color: var(--ink);
-  white-space: nowrap;
+  transition: transform 170ms cubic-bezier(0.34, 1.56, 0.64, 1),
+              border-color 180ms ease,
+              box-shadow 180ms ease,
+              background-color 180ms ease;
 }
 
-.play-again-btn {
+.drawer-btn:hover {
+  transform: translateY(-2px) scale(1.05);
+  background: #ffffff;
+}
+
+.drawer-btn:active {
+  transform: scale(0.92);
+}
+
+.drawer-btn[aria-checked="true"] {
+  background: #ffffff;
+  border-color: var(--accent);
+  box-shadow:
+    0 0 0 3.5px var(--accent-soft),
+    0 6px 16px rgba(58, 34, 46, 0.14);
+  transform: translateY(-1px) scale(1.05);
+}
+
+.drawer-btn--theme {
+  padding: 4px;
+}
+
+.theme-swatch-dot {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  line-height: 1;
+  background: linear-gradient(145deg, var(--swatch-a, #fde2ee), var(--swatch-b, #fff5eb));
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.85), inset 0 -2px 4px rgba(0, 0, 0, 0.07);
+}
+
+.drawer-btn--mode[aria-checked="true"] {
+  color: var(--accent);
+  background: linear-gradient(180deg, #ffffff 0%, var(--accent-soft) 100%);
+}
+
+.mode-svg {
+  width: 28px;
+  height: 28px;
+  display: block;
+}
+
+.drawer-btn--opponent {
+  border-radius: 50%;
+  padding: 3px;
+}
+
+.opponent-chip-img {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.opponent-chip-svg {
+  width: 28px;
+  height: 28px;
+  color: var(--ink);
+}
+
+.drawer-btn--opponent[aria-checked="true"] .opponent-chip-svg {
+  color: var(--accent);
+}
+
+.drawer-footer {
+  padding-top: 2px;
+  display: flex;
+  justify-content: center;
+}
+
+.lang-pill {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 44px;
-  padding: 0 15px;
+  min-height: 36px;
+  padding: 0 16px;
   border-radius: 999px;
-  background: linear-gradient(135deg, var(--accent) 0%, color-mix(in srgb, var(--win-line) 75%, #ff9ec7) 100%);
-  color: #ffffff;
-  font-size: 15px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.65);
+  border: 1.5px solid rgba(90, 62, 74, 0.12);
+  transition: background-color 160ms ease, transform 150ms ease;
+}
+
+.lang-pill:hover {
+  background: #ffffff;
+}
+
+.lang-pill:active {
+  transform: scale(0.95);
+}
+
+.lang-opt {
+  opacity: 0.42;
+  transition: opacity 160ms ease, color 160ms ease;
+}
+
+.lang-opt.is-current {
+  opacity: 1;
+  color: var(--accent);
   font-weight: 800;
-  letter-spacing: 0.01em;
-  white-space: nowrap;
-  box-shadow:
-    0 6px 16px color-mix(in srgb, var(--accent) 44%, transparent),
-    inset 0 1px 0 rgba(255, 255, 255, 0.45);
-  transition: transform 160ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 180ms ease;
 }
 
-.play-again-btn:hover {
-  transform: translateY(-1px) scale(1.04);
-}
-
-.play-again-btn:active {
-  transform: scale(0.94);
+.lang-sep {
+  opacity: 0.25;
 }
 
 /* ==========================================================================
@@ -1249,14 +1154,14 @@ body[data-mode="nesting"] .token[data-size="3"] {
    Keyframes
    ========================================================================== */
 
-@keyframes portraitPulseGlow {
-  0%, 100% { transform: scale(1); opacity: 0.72; }
-  50% { transform: scale(1.16); opacity: 1; }
+@keyframes softHaloPulse {
+  0%, 100% { transform: scale(0.98); opacity: 0.72; }
+  50% { transform: scale(1.14); opacity: 1; }
 }
 
-@keyframes gentleBounce {
+@keyframes calmFloat {
   0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-3px); }
+  50% { transform: translateY(-2.5px); }
 }
 
 @keyframes thinkingTilt {
@@ -1292,27 +1197,16 @@ body[data-mode="nesting"] .token[data-size="3"] {
 }
 
 @keyframes dotBounce {
-  0%, 80%, 100% { transform: translateY(0); opacity: 0.5; }
+  0%, 80%, 100% { transform: translateY(0); opacity: 0.45; }
   40% { transform: translateY(-4px); opacity: 1; }
 }
 
-@keyframes starPop {
-  0% { transform: scale(0.3) rotate(-25deg); }
-  65% { transform: scale(1.3) rotate(10deg); }
-  100% { transform: scale(1) rotate(0deg); }
-}
-
-@keyframes turnDotPulse {
-  0%, 100% { transform: scale(1); opacity: 1; }
-  50% { transform: scale(1.35); opacity: 0.65; }
-}
-
-@keyframes trayReadyFloat {
+@keyframes saucerReadyFloat {
   0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-2.5px); }
+  50% { transform: translateY(-3px); }
 }
 
-@keyframes trayNudge {
+@keyframes saucerNudge {
   0%, 100% { transform: translateY(0) scale(1); }
   35% { transform: translateY(-7px) scale(1.1); }
   70% { transform: translateY(1px) scale(0.97); }
@@ -1336,53 +1230,23 @@ body[data-mode="nesting"] .token[data-size="3"] {
 }
 
 @keyframes tokenLand {
-  0% {
-    opacity: 0.3;
-    transform: scale(1.24) translateY(-10%);
-  }
-  42% {
-    opacity: 1;
-    transform: scale(1.12, 0.86) translateY(3%);
-  }
-  70% {
-    transform: scale(0.95, 1.06) translateY(-1%);
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1, 1) translateY(0);
-  }
+  0% { opacity: 0.3; transform: scale(1.24) translateY(-10%); }
+  42% { opacity: 1; transform: scale(1.12, 0.86) translateY(3%); }
+  70% { transform: scale(0.95, 1.06) translateY(-1%); }
+  100% { opacity: 1; transform: scale(1, 1) translateY(0); }
 }
 
 @keyframes tokenGobble {
-  0% {
-    opacity: 0.4;
-    transform: scale(1.34) translateY(-14%);
-  }
-  38% {
-    opacity: 1;
-    transform: scale(1.18, 0.80) translateY(4%);
-  }
-  66% {
-    transform: scale(0.92, 1.10) translateY(-2%);
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1, 1) translateY(0);
-  }
+  0% { opacity: 0.4; transform: scale(1.34) translateY(-14%); }
+  38% { opacity: 1; transform: scale(1.18, 0.80) translateY(4%); }
+  66% { transform: scale(0.92, 1.10) translateY(-2%); }
+  100% { opacity: 1; transform: scale(1, 1) translateY(0); }
 }
 
 @keyframes watercolorBloom {
-  0% {
-    clip-path: circle(0% at 50% 50%);
-    opacity: 0.45;
-  }
-  35% {
-    opacity: 0.92;
-  }
-  100% {
-    clip-path: circle(80% at 50% 50%);
-    opacity: 1;
-  }
+  0% { clip-path: circle(0% at 50% 50%); opacity: 0.45; }
+  35% { opacity: 0.92; }
+  100% { clip-path: circle(80% at 50% 50%); opacity: 1; }
 }
 
 @keyframes expiringWiggle {
@@ -1395,9 +1259,19 @@ body[data-mode="nesting"] .token[data-size="3"] {
   50% { opacity: 0.88; transform: scale(1.03) rotate(12deg); }
 }
 
-@keyframes celebrationPopIn {
-  0% { opacity: 0; transform: translateY(22px) scale(0.86); }
-  100% { opacity: 1; transform: translateY(0) scale(1); }
+@keyframes replayPopIn {
+  0% { opacity: 0; transform: scale(0.78) translateY(10px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes overlayFadeIn {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+@keyframes sheetPopIn {
+  0% { opacity: 0; transform: scale(0.90) translateY(8px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
 }
 
 @keyframes dragLiftIn {
@@ -1410,245 +1284,160 @@ body[data-mode="nesting"] .token[data-size="3"] {
    ========================================================================== */
 
 @media (max-width: 410px) and (max-height: 700px) {
-  .toybox {
-    gap: 4px;
-    padding-top: max(4px, env(safe-area-inset-top));
-    padding-bottom: max(5px, env(safe-area-inset-bottom));
-  }
-
-  .toy-bar {
-    padding: 4px 6px;
-    gap: 4px 6px;
-    border-radius: 22px;
-  }
-
-  .bar-group {
-    gap: 3px;
-  }
-
-  .player-panel {
-    padding: 5px 8px;
-    border-radius: 20px;
-  }
-
-  .portrait-card {
-    width: 46px;
-    height: 46px;
-  }
-
-  .portrait-token-badge {
-    width: 20px;
-    height: 20px;
-  }
-
-  .tray-slot--single {
-    width: 52px;
-    height: 48px;
-  }
-
-  .tray-slot--nesting {
-    width: 46px;
-    height: 50px;
-    padding-bottom: 9px;
-  }
-
-  .celebration-pill {
-    padding: 6px 8px 6px 14px;
+  .stage {
     gap: 8px;
-  }
-}
-
-/* ==========================================================================
-   Medium+ Screens: Single-Row Floating Quiet Toy Bar (iPad & Desktop)
-   ========================================================================== */
-
-@media (min-width: 720px) {
-  .toybox {
-    gap: 10px;
     padding:
       max(10px, env(safe-area-inset-top))
-      max(18px, env(safe-area-inset-right))
+      12px
       max(12px, env(safe-area-inset-bottom))
-      max(18px, env(safe-area-inset-left));
+      12px;
   }
 
-  .toy-bar {
-    width: auto;
-    flex-wrap: nowrap;
-    padding: 6px 12px;
-    gap: 8px;
-    border-radius: 999px;
+  .flank--p2 { min-height: 68px; }
+  .flank--p1 { min-height: 74px; }
+
+  .opponent-medallion {
+    width: 64px;
+    height: 64px;
   }
 
-  .bar-divider {
-    display: block;
-  }
-
-  .bar-group--themes,
-  .bar-group--modes,
-  .bar-group--opponents,
-  .bar-group--utils {
-    order: 0;
-  }
-
-  .bar-group {
-    gap: 6px;
-  }
-
-  .toy-btn {
-    width: 46px;
-    height: 46px;
-  }
-
-  .player-panel {
-    max-width: 640px;
-    padding: 10px 16px;
-    border-radius: 28px;
-  }
-
-  .portrait-card {
+  .saucer {
     width: 66px;
     height: 66px;
   }
 
-  .portrait-token-badge {
-    width: 28px;
-    height: 28px;
+  .saucer--nesting {
+    width: 56px;
+    height: 56px;
   }
 
-  .tray-slot--single {
-    width: 72px;
-    height: 68px;
-  }
-
-  .tray-slot--nesting {
-    width: 66px;
-    height: 72px;
-    padding-bottom: 12px;
-  }
-
-  .star-pip {
-    width: 18px;
-    height: 18px;
-  }
-
-  .turn-pill {
-    font-size: 13px;
-    padding: 3px 10px;
-  }
-
-  .board-frame {
-    width: min(100cqw, 100cqh, 640px);
-    height: min(100cqw, 100cqh, 640px);
+  .saucer-tray {
+    gap: 10px;
   }
 }
 
 /* ==========================================================================
-   Landscape Tabletop 3-Column Stage (iPad Landscape 1194x834 & Desktop 1440x900)
+   Spacious Portrait (iPad Pro Portrait 834x1194)
+   ========================================================================== */
+
+@media (min-width: 720px) {
+  .corner-btn {
+    top: max(18px, env(safe-area-inset-top));
+    width: 48px;
+    height: 48px;
+  }
+
+  .corner-btn--menu { left: max(18px, env(safe-area-inset-left)); }
+  .corner-btn--restart { right: max(18px, env(safe-area-inset-right)); }
+
+  .stage {
+    gap: 18px;
+    padding:
+      max(22px, env(safe-area-inset-top))
+      max(24px, env(safe-area-inset-right))
+      max(26px, env(safe-area-inset-bottom))
+      max(24px, env(safe-area-inset-left));
+  }
+
+  .flank--p2 { min-height: 94px; }
+  .flank--p1 { min-height: 100px; }
+
+  .opponent-medallion {
+    width: 84px;
+    height: 84px;
+  }
+
+  .saucer {
+    width: 86px;
+    height: 86px;
+  }
+
+  .saucer--nesting {
+    width: 74px;
+    height: 74px;
+  }
+
+  .saucer-tray {
+    gap: 18px;
+  }
+
+  .board-frame {
+    width: min(100cqw, 100cqh, 680px);
+    height: min(100cqw, 100cqh, 680px);
+  }
+}
+
+/* ==========================================================================
+   Landscape Tabletop Stage (iPad Landscape 1194x834 & Desktop 1440x900)
+   Left Flank = Opponent / P2 | Center = Giant Hero Board | Right Flank = Ellie / P1
    ========================================================================== */
 
 @media (min-width: 900px) and (min-aspect-ratio: 11/10) {
-  .arena {
+  .stage {
     display: grid;
-    grid-template-columns: clamp(195px, 21vw, 260px) minmax(0, 1fr) clamp(195px, 21vw, 260px);
+    grid-template-columns: clamp(130px, 15vw, 200px) minmax(0, 1fr) clamp(130px, 15vw, 200px);
     grid-template-rows: minmax(0, 1fr);
     align-items: center;
     justify-items: center;
-    gap: clamp(12px, 2vw, 28px);
+    gap: clamp(14px, 2vw, 28px);
+    padding:
+      max(24px, env(safe-area-inset-top))
+      max(28px, env(safe-area-inset-right))
+      max(24px, env(safe-area-inset-bottom))
+      max(28px, env(safe-area-inset-left));
   }
 
-  .player-panel--p1 {
-    order: 1;
+  .flank--p2 {
     grid-column: 1;
     grid-row: 1;
+    min-height: 0;
   }
 
   .board-stage {
-    order: 2;
     grid-column: 2;
     grid-row: 1;
     height: 100%;
   }
 
-  .player-panel--p2 {
-    order: 3;
+  .flank--p1 {
     grid-column: 3;
     grid-row: 1;
+    min-height: 0;
   }
 
-  .player-panel {
-    width: 100%;
-    max-width: 260px;
-    flex-direction: column;
-    justify-content: center;
-    gap: 14px;
-    padding: 18px 14px;
-    border-radius: 32px;
-  }
-
-  .player-identity {
-    flex-direction: column;
-    align-items: center;
-    gap: 10px;
-  }
-
-  .portrait-card {
-    width: clamp(82px, 9.5vw, 108px);
-    height: clamp(82px, 9.5vw, 108px);
-  }
-
-  .portrait-token-badge {
-    width: 34px;
-    height: 34px;
-    right: -2px;
-    bottom: -2px;
+  .opponent-medallion {
+    width: clamp(86px, 8.5vw, 106px);
+    height: clamp(86px, 8.5vw, 106px);
   }
 
   .thinking-dots {
     top: -4px;
     right: -12px;
-    padding: 5px 8px;
-  }
-
-  .thinking-dots span {
-    width: 6px;
-    height: 6px;
+    padding: 6px 8px;
   }
 
   .emotion-ornament {
     font-size: 22px;
-    top: -4px;
-    left: -4px;
   }
 
-  .player-meta {
-    align-items: center;
-    gap: 6px;
+  .saucer-tray {
+    flex-direction: column;
+    gap: 16px;
   }
 
-  .token-tray {
-    width: 100%;
-    justify-content: center;
-    flex-wrap: nowrap;
-    gap: 6px;
+  .saucer {
+    width: clamp(86px, 8vw, 104px);
+    height: clamp(86px, 8vw, 104px);
   }
 
-  .tray-slot--single {
-    width: 96px;
-    height: 92px;
-    border-radius: 24px;
-  }
-
-  .tray-slot--nesting {
-    width: clamp(50px, 5.4vw, 68px);
-    height: clamp(58px, 6.2vw, 76px);
-    border-radius: 18px;
-    padding-bottom: 12px;
+  .saucer--nesting {
+    width: clamp(70px, 6.6vw, 84px);
+    height: clamp(70px, 6.6vw, 84px);
   }
 
   .board-frame {
-    width: min(100cqw, 100cqh, 640px);
-    height: min(100cqw, 100cqh, 640px);
+    width: min(100cqw, 100cqh, 740px);
+    height: min(100cqw, 100cqh, 740px);
   }
 }
 

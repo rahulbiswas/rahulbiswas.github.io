@@ -1,9 +1,11 @@
 /**
- * Offline-First Cache-First Service Worker for Ellie's Storybook Tic-Tac-Toe Toybox.
- * Uses relative './' paths so it works cleanly under '/ellie/ttt/' on GitHub Pages.
+ * Offline-First Service Worker for Ellie's Storybook Tic-Tac-Toe Toybox (v2).
+ * - Network-first (fallback to cache offline) for app shell (HTML, CSS, JS, manifest)
+ *   so iPhone Safari picks up updates immediately on reload.
+ * - Cache-first for immutable ./assets/* artwork for instant zero-latency rendering.
  */
 
-const CACHE_NAME = 'ellie-ttt-v1';
+const CACHE_NAME = 'ellie-ttt-v2';
 
 const PRECACHE_URLS = [
   './',
@@ -41,6 +43,10 @@ const PRECACHE_URLS = [
   './assets/icons/icon-512.png',
 ];
 
+function isImmutableAsset(pathname) {
+  return pathname.includes('/assets/');
+}
+
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
@@ -72,25 +78,41 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Cache-first for instant offline play; fall back to network and cache same-origin assets.
-  event.respondWith(
-    caches.match(request, { ignoreSearch: true }).then((cached) => {
-      if (cached) return cached;
-
-      return fetch(request)
-        .then((response) => {
+  // Immutable artwork assets: Cache-First (instant paint & offline-ready)
+  if (isImmutableAsset(url.pathname)) {
+    event.respondWith(
+      caches.match(request, { ignoreSearch: true }).then((cached) => {
+        if (cached) return cached;
+        return fetch(request).then((response) => {
           if (response && response.ok && response.type === 'basic') {
             const clone = response.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
           }
           return response;
-        })
-        .catch(() => {
+        });
+      }),
+    );
+    return;
+  }
+
+  // App shell (HTML, CSS, JS, manifest): Network-First, falling back to cache offline
+  event.respondWith(
+    fetch(request, { cache: 'no-cache' })
+      .then((response) => {
+        if (response && response.ok && response.type === 'basic') {
+          const clone = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
+        }
+        return response;
+      })
+      .catch(() =>
+        caches.match(request, { ignoreSearch: true }).then((cached) => {
+          if (cached) return cached;
           if (request.mode === 'navigate') {
             return caches.match('./index.html');
           }
           return undefined;
-        });
-    }),
+        }),
+      ),
   );
 });

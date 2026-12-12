@@ -15,145 +15,161 @@
   <link rel="stylesheet" href="./styles/main.css">
 </head>
 <body data-theme="garden" data-mode="classic" data-opponent="bunny">
-  <!-- Lush cross-fading storybook tabletop backdrop -->
+  <!-- Full-bleed cross-fading hand-painted tabletop world -->
   <div class="backdrop" id="backdrop" aria-hidden="true">
     <div class="backdrop-layer backdrop-layer--a" id="backdrop-a"></div>
     <div class="backdrop-layer backdrop-layer--b" id="backdrop-b"></div>
     <div class="backdrop-veil"></div>
   </div>
 
-  <main class="toybox" id="toybox">
-    <!-- Top Quiet Toy Bar -->
-    <header class="toy-bar" id="toy-bar" role="toolbar" aria-label="Game controls">
-      <div class="bar-group bar-group--themes" id="theme-picker" role="radiogroup" aria-label="Theme"></div>
+  <!-- Whisper-quiet Corner Controls (Only 2 buttons on main canvas!) -->
+  <button
+    type="button"
+    class="corner-btn corner-btn--menu"
+    id="btn-drawer-open"
+    aria-label="Toy Box"
+    aria-haspopup="dialog"
+    aria-expanded="false"
+    aria-controls="toybox-drawer"
+  >
+    <svg viewBox="0 0 24 24" class="corner-icon" aria-hidden="true">
+      <circle cx="6.2" cy="12" r="1.9" fill="currentColor"/>
+      <circle cx="12" cy="12" r="1.9" fill="currentColor"/>
+      <circle cx="17.8" cy="12" r="1.9" fill="currentColor"/>
+    </svg>
+  </button>
 
-      <div class="bar-divider" aria-hidden="true"></div>
+  <button
+    type="button"
+    class="corner-btn corner-btn--restart is-empty-board"
+    id="btn-restart"
+    aria-label="Play Again"
+  >
+    <svg viewBox="0 0 24 24" class="corner-icon" aria-hidden="true">
+      <path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M19.5 4.8v4.6h-4.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </button>
 
-      <div class="bar-group bar-group--modes" id="mode-picker" role="radiogroup" aria-label="Game Mode"></div>
+  <!-- Serene Dieter Rams Stage: Opponent/P2 Flank — Hero Board — Ellie/P1 Flank -->
+  <main class="stage" id="stage">
+    <!-- Top (portrait) / Left (landscape): Floating Opponent Medallion or P2 Saucer(s) -->
+    <section class="flank flank--p2" id="flank-p2" aria-label="Friend">
+      <!-- 1P Mode: Single Floating Expressive Opponent Portrait Medallion -->
+      <button
+        type="button"
+        class="opponent-medallion"
+        id="opponent-medallion"
+        data-emotion="idle"
+        aria-label="Sleepy Bunny"
+      >
+        <span class="medallion-halo" aria-hidden="true"></span>
+        <span class="medallion-ring">
+          <img class="medallion-img" id="opponent-img" src="./assets/characters/bunny.png" alt="" draggable="false">
+        </span>
+        <span class="thinking-dots" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </span>
+        <span class="emotion-ornament" aria-hidden="true"></span>
+      </button>
 
-      <div class="bar-divider" aria-hidden="true"></div>
+      <!-- 2P Mode: P2 Floating Translucent Token Saucer(s) -->
+      <div class="saucer-tray saucer-tray--p2" id="tray-p2" data-player="2" hidden aria-label="Player 2"></div>
+    </section>
 
-      <div class="bar-group bar-group--opponents" id="opponent-picker" role="radiogroup" aria-label="Friend"></div>
+    <!-- Center Hero: Hand-Painted 3x3 Board -->
+    <section class="board-stage" id="board-stage">
+      <div class="board-wrap" id="board-wrap">
+        <div class="board-frame" id="board-frame">
+          <img class="board-bg-img" id="board-bg-img" src="./assets/boards/garden-board.webp" alt="" draggable="false" aria-hidden="true">
+          <div class="board-playfield" id="board-playfield">
+            <svg class="board-grid-svg" viewBox="0 0 300 300" preserveAspectRatio="none" aria-hidden="true">
+              <path class="grid-stroke" d="M 100 10 Q 99.4 150 100 290"/>
+              <path class="grid-stroke" d="M 200 10 Q 200.6 150 200 290"/>
+              <path class="grid-stroke" d="M 10 100 Q 150 99.4 290 100"/>
+              <path class="grid-stroke" d="M 10 200 Q 150 200.6 290 200"/>
+            </svg>
+            <div class="board-grid" id="board-grid" role="grid" aria-label="Tic-Tac-Toe Board">
+              <button type="button" class="cell" data-cell="0" role="gridcell" aria-label="1"></button>
+              <button type="button" class="cell" data-cell="1" role="gridcell" aria-label="2"></button>
+              <button type="button" class="cell" data-cell="2" role="gridcell" aria-label="3"></button>
+              <button type="button" class="cell" data-cell="3" role="gridcell" aria-label="4"></button>
+              <button type="button" class="cell" data-cell="4" role="gridcell" aria-label="5"></button>
+              <button type="button" class="cell" data-cell="5" role="gridcell" aria-label="6"></button>
+              <button type="button" class="cell" data-cell="6" role="gridcell" aria-label="7"></button>
+              <button type="button" class="cell" data-cell="7" role="gridcell" aria-label="8"></button>
+              <button type="button" class="cell" data-cell="8" role="gridcell" aria-label="9"></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
 
-      <div class="bar-divider" aria-hidden="true"></div>
+    <!-- Bottom (portrait) / Right (landscape): Ellie's Token Saucer(s) OR Iconic Play-Again Pill -->
+    <section class="flank flank--p1" id="flank-p1" aria-label="Ellie">
+      <div class="saucer-tray saucer-tray--p1" id="tray-p1" data-player="1" aria-label="Player 1"></div>
 
-      <div class="bar-group bar-group--utils">
-        <button type="button" class="toy-btn toy-btn--icon" id="btn-restart" aria-label="Play Again" title="Play Again">
-          <svg viewBox="0 0 24 24" class="ui-icon" aria-hidden="true">
-            <path d="M20 12a8 8 0 1 1-2.34-5.66" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
-            <path d="M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+      <!-- Calm Zero-Reading Iconic Replay Pill (appears cleanly in place on Win / Draw) -->
+      <button
+        type="button"
+        class="replay-pill"
+        id="btn-play-again"
+        hidden
+        aria-label="Play Again"
+      >
+        <span class="replay-tokens" id="replay-tokens" aria-hidden="true"></span>
+        <span class="replay-icon-wrap" aria-hidden="true">
+          <svg viewBox="0 0 24 24" class="replay-icon">
+            <path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M19.5 4.6v4.8h-4.8" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
-        </button>
-
-        <button type="button" class="toy-btn toy-btn--lang" id="btn-lang" aria-label="Language" title="EN / FR">
-          <span class="lang-code" id="lang-code">EN</span>
-        </button>
-      </div>
-    </header>
-
-    <!-- Main Play Arena -->
-    <section class="arena" id="arena">
-      <!-- Player 1 (Ellie) Panel -->
-      <aside class="player-panel player-panel--p1" id="panel-p1" data-player="1">
-        <div class="player-identity">
-          <div class="portrait-card portrait-card--p1" id="portrait-p1" data-emotion="idle">
-            <div class="portrait-glow" aria-hidden="true"></div>
-            <div class="portrait-frame">
-              <img class="portrait-img" id="portrait-img-p1" src="./assets/characters/ellie-unicorn.png" alt="Ellie" draggable="false">
-            </div>
-            <span class="portrait-token-badge" id="badge-p1" aria-hidden="true"></span>
-            <span class="emotion-ornament" id="ornament-p1" aria-hidden="true"></span>
-          </div>
-          <div class="player-meta">
-            <div class="win-stars" id="stars-p1" aria-label="0 wins"></div>
-            <div class="turn-pill" id="turn-pill-p1" aria-live="polite">
-              <span class="turn-dot" aria-hidden="true"></span>
-              <span class="turn-text" id="turn-text-p1"></span>
-            </div>
-          </div>
-        </div>
-        <div class="token-tray" id="tray-p1" data-player="1" aria-label="Player 1 pieces"></div>
-      </aside>
-
-      <!-- Center Tactile Board Stage -->
-      <div class="board-stage" id="board-stage">
-        <div class="board-wrap" id="board-wrap">
-          <div class="board-frame" id="board-frame">
-            <img class="board-bg-img" id="board-bg-img" src="./assets/boards/garden-board.webp" alt="" draggable="false" aria-hidden="true">
-            <div class="board-playfield" id="board-playfield">
-              <svg class="board-grid-svg" viewBox="0 0 300 300" preserveAspectRatio="none" aria-hidden="true">
-                <!-- Hand-crafted gentle organic lines centered mathematically at x=100,200 & y=100,200 -->
-                <path class="grid-stroke" d="M 100 10 Q 99.4 150 100 290"/>
-                <path class="grid-stroke" d="M 200 10 Q 200.6 150 200 290"/>
-                <path class="grid-stroke" d="M 10 100 Q 150 99.4 290 100"/>
-                <path class="grid-stroke" d="M 10 200 Q 150 200.6 290 200"/>
-              </svg>
-              <div class="board-grid" id="board-grid" role="grid" aria-label="Tic-Tac-Toe Board">
-                <button type="button" class="cell" data-cell="0" role="gridcell" aria-label="Cell 1"></button>
-                <button type="button" class="cell" data-cell="1" role="gridcell" aria-label="Cell 2"></button>
-                <button type="button" class="cell" data-cell="2" role="gridcell" aria-label="Cell 3"></button>
-                <button type="button" class="cell" data-cell="3" role="gridcell" aria-label="Cell 4"></button>
-                <button type="button" class="cell" data-cell="4" role="gridcell" aria-label="Cell 5"></button>
-                <button type="button" class="cell" data-cell="5" role="gridcell" aria-label="Cell 6"></button>
-                <button type="button" class="cell" data-cell="6" role="gridcell" aria-label="Cell 7"></button>
-                <button type="button" class="cell" data-cell="7" role="gridcell" aria-label="Cell 8"></button>
-                <button type="button" class="cell" data-cell="8" role="gridcell" aria-label="Cell 9"></button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Player 2 / Opponent Panel -->
-      <aside class="player-panel player-panel--p2" id="panel-p2" data-player="2">
-        <div class="player-identity">
-          <div class="portrait-card portrait-card--p2" id="portrait-p2" data-emotion="idle">
-            <div class="portrait-glow" aria-hidden="true"></div>
-            <div class="portrait-frame">
-              <img class="portrait-img" id="portrait-img-p2" src="./assets/characters/bunny.png" alt="Sleepy Bunny" draggable="false">
-              <div class="portrait-human-badge" id="portrait-human-p2" hidden aria-hidden="true">
-                <svg viewBox="0 0 36 36" class="human-svg">
-                  <circle cx="13" cy="13" r="5" fill="currentColor" opacity="0.9"/>
-                  <path d="M5 27c0-4.4 3.6-7.5 8-7.5s8 3.1 8 7.5" fill="currentColor" opacity="0.9"/>
-                  <circle cx="24" cy="14.5" r="4" fill="currentColor" opacity="0.65"/>
-                  <path d="M19.5 27c.5-3.4 2.8-5.8 6-5.8 3.2 0 5.5 2.4 5.5 5.8" fill="currentColor" opacity="0.65"/>
-                </svg>
-              </div>
-            </div>
-            <span class="portrait-token-badge" id="badge-p2" aria-hidden="true"></span>
-            <div class="thinking-dots" aria-hidden="true">
-              <span></span><span></span><span></span>
-            </div>
-            <span class="emotion-ornament" id="ornament-p2" aria-hidden="true"></span>
-          </div>
-          <div class="player-meta">
-            <div class="win-stars" id="stars-p2" aria-label="0 wins"></div>
-            <div class="turn-pill" id="turn-pill-p2" aria-live="polite">
-              <span class="turn-dot" aria-hidden="true"></span>
-              <span class="turn-text" id="turn-text-p2"></span>
-            </div>
-          </div>
-        </div>
-        <div class="token-tray" id="tray-p2" data-player="2" aria-label="Player 2 pieces"></div>
-      </aside>
+        </span>
+      </button>
     </section>
   </main>
 
-  <!-- Non-blocking Floating Celebration & Play Again Pill -->
-  <div class="celebration-dock" id="celebration-dock" hidden role="status" aria-live="polite">
-    <div class="celebration-pill">
-      <span class="celebration-message" id="celebration-message"></span>
-      <button type="button" class="play-again-btn" id="btn-play-again">
-        <svg viewBox="0 0 24 24" class="ui-icon" aria-hidden="true">
-          <path d="M20 12a8 8 0 1 1-2.34-5.66" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
-          <path d="M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Frosted Toy-Box Drawer (Hidden Until Tapped) -->
+  <div class="drawer-overlay" id="drawer-overlay" hidden>
+    <div
+      class="drawer-sheet"
+      id="toybox-drawer"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Toy Box"
+    >
+      <button type="button" class="drawer-close" id="btn-drawer-close" aria-label="Close">
+        <svg viewBox="0 0 24 24" class="drawer-close-icon" aria-hidden="true">
+          <path d="M6.5 6.5 17.5 17.5M17.5 6.5 6.5 17.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/>
         </svg>
-        <span id="play-again-label">Play Again</span>
       </button>
+
+      <div class="drawer-section">
+        <div class="drawer-row" id="theme-picker" role="radiogroup" aria-label="Theme"></div>
+      </div>
+
+      <div class="drawer-divider" aria-hidden="true"></div>
+
+      <div class="drawer-section">
+        <div class="drawer-row" id="mode-picker" role="radiogroup" aria-label="Game Mode"></div>
+      </div>
+
+      <div class="drawer-divider" aria-hidden="true"></div>
+
+      <div class="drawer-section">
+        <div class="drawer-row" id="opponent-picker" role="radiogroup" aria-label="Friend"></div>
+      </div>
+
+      <div class="drawer-footer">
+        <button type="button" class="lang-pill" id="btn-lang" aria-label="Language">
+          <span class="lang-opt" data-lang="en">EN</span>
+          <span class="lang-sep" aria-hidden="true">/</span>
+          <span class="lang-opt" data-lang="fr">FR</span>
+        </button>
+      </div>
     </div>
   </div>
 
-  <!-- Full-Viewport High-DPI Canvas FX Layer (pointer-events: none; window pointerdown pops bubbles without blocking UI!) -->
+  <!-- Full-Viewport High-DPI Canvas FX Layer (non-blocking; global pointerdown pops bubbles) -->
   <canvas id="fx-canvas" class="fx-canvas" aria-hidden="true"></canvas>
 
   <!-- Floating Physical Drag Ghost -->
