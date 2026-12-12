@@ -1,13 +1,14 @@
 {
-  "name": "Ellie's Storybook Tic-Tac-Toe",
-  "short_name": "Ellie TTT",
-  "description": "A magical storybook tic-tac-toe toybox for Ellie with 4 themes, 3 playful modes, and friendly animal opponents.",
+  "lang": "fr",
+  "name": "Morpion d'Ellie",
+  "short_name": "Morpion",
+  "description": "Un jeu de morpion tout doux et silencieux avec Licorne et Lapin.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#F8F2E7",
-  "theme_color": "#E86CA0",
+  "background_color": "#FFF4F7",
+  "theme_color": "#F47EA6",
   "icons": [
     {
       "src": "./assets/icons/icon-192.png",

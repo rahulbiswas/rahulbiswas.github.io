@@ -1,11 +1,11 @@
 /**
- * Offline-First Service Worker for Ellie's Storybook Tic-Tac-Toe Toybox (v2).
- * - Network-first (fallback to cache offline) for app shell (HTML, CSS, JS, manifest)
+ * Offline-First Service Worker for Ellie's Kawaii Tic-Tac-Toe (v3).
+ * - Network-first (falling back to cache offline) for app shell (HTML, CSS, JS, manifest)
  *   so iPhone Safari picks up updates immediately on reload.
- * - Cache-first for immutable ./assets/* artwork for instant zero-latency rendering.
+ * - Cache-first for immutable ./assets/* artwork.
  */
 
-const CACHE_NAME = 'ellie-ttt-v2';
+const CACHE_NAME = 'ellie-ttt-v3';
 
 const PRECACHE_URLS = [
   './',
@@ -17,28 +17,11 @@ const PRECACHE_URLS = [
   './js/engine.js',
   './js/ai.js',
   './js/fx.js',
-  './assets/boards/garden-bg.webp',
-  './assets/boards/garden-board.webp',
-  './assets/boards/teaparty-bg.webp',
-  './assets/boards/teaparty-board.webp',
-  './assets/boards/coloring-bg.webp',
-  './assets/boards/coloring-board.webp',
-  './assets/boards/patisserie-bg.webp',
-  './assets/boards/patisserie-board.webp',
-  './assets/tokens/garden-p1.png',
-  './assets/tokens/garden-p2.png',
-  './assets/tokens/teaparty-p1.png',
-  './assets/tokens/teaparty-p2.png',
-  './assets/tokens/coloring-p1-line.png',
-  './assets/tokens/coloring-p1-color.png',
-  './assets/tokens/coloring-p2-line.png',
-  './assets/tokens/coloring-p2-color.png',
-  './assets/tokens/patisserie-p1.png',
-  './assets/tokens/patisserie-p2.png',
-  './assets/characters/bunny.png',
-  './assets/characters/cat.png',
-  './assets/characters/owl.png',
-  './assets/characters/ellie-unicorn.png',
+  './assets/bg.webp',
+  './assets/board.webp',
+  './assets/unicorn.png',
+  './assets/bunny.png',
+  './assets/bunny-bot.png',
   './assets/icons/icon-192.png',
   './assets/icons/icon-512.png',
 ];
@@ -78,7 +61,7 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Immutable artwork assets: Cache-First (instant paint & offline-ready)
+  // Immutable artwork assets: Cache-First
   if (isImmutableAsset(url.pathname)) {
     event.respondWith(
       caches.match(request, { ignoreSearch: true }).then((cached) => {
@@ -95,7 +78,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // App shell (HTML, CSS, JS, manifest): Network-First, falling back to cache offline
+  // App shell (HTML, CSS, JS, manifest): Network-First with offline cache fallback
   event.respondWith(
     fetch(request, { cache: 'no-cache' })
       .then((response) => {
