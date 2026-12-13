@@ -1,0 +1,26 @@
+{
+  "lang": "en",
+  "name": "Ellie's Saap Ludo",
+  "short_name": "Saap Ludo",
+  "description": "A cozy, 100% silent Bengali kawaii Snakes & Ladders game for Ellie.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#FFF6EE",
+  "theme_color": "#E86D88",
+  "icons": [
+    {
+      "src": "./assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
