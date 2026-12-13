@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Ludo">
+  <meta name="theme-color" content="#EE5275" id="theme-color-meta">
+  <title>Ludo</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./assets/icons/icon-192.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icons/icon-192.png">
+  <link rel="stylesheet" href="./styles/main.css">
+</head>
+<body data-mode="bot" data-turn-player="red">
+  <div class="backdrop" id="backdrop" aria-hidden="true">
+    <div class="backdrop-img" id="backdrop-img"></div>
+    <div class="backdrop-veil"></div>
+  </div>
+
+  <!-- Top-Left Frosted 3-State Toggle: [ Baby Elephant Bot | 2P | 4P Clover ] -->
+  <div class="corner-toggle" id="mode-toggle" role="radiogroup" aria-label="Game Mode">
+    <span class="toggle-slider" aria-hidden="true"></span>
+    <button
+      type="button"
+      class="toggle-opt toggle-opt--bot"
+      id="btn-mode-bot"
+      role="radio"
+      aria-checked="true"
+      aria-label="Play against Baby Elephant"
+    >
+      <img class="toggle-bot-img" id="toggle-bot-img" src="./assets/elephant-bot.png" alt="" draggable="false">
+    </button>
+    <button
+      type="button"
+      class="toggle-opt toggle-opt--2p"
+      id="btn-mode-2p"
+      role="radio"
+      aria-checked="false"
+      aria-label="Two Players"
+    >
+      <svg viewBox="0 0 24 24" class="toggle-human-svg" aria-hidden="true">
+        <circle cx="9" cy="8.5" r="3.2" fill="currentColor"/>
+        <path d="M3.5 18.5c0-3 2.5-5 5.5-5s5.5 2 5.5 5" fill="currentColor"/>
+        <circle cx="16.6" cy="9.5" r="2.6" fill="currentColor" opacity="0.72"/>
+        <path d="M13.6 18.5c.4-2.2 2-3.8 4.2-3.8 2.1 0 3.7 1.6 3.7 3.8" fill="currentColor" opacity="0.72"/>
+      </svg>
+    </button>
+    <button
+      type="button"
+      class="toggle-opt toggle-opt--4p"
+      id="btn-mode-4p"
+      role="radio"
+      aria-checked="false"
+      aria-label="Four Players"
+    >
+      <svg viewBox="0 0 24 24" class="toggle-clover-svg" aria-hidden="true">
+        <circle cx="8.2" cy="8.2" r="3.6" fill="#2EB872" stroke="#6B4539" stroke-width="1.3"/>
+        <circle cx="15.8" cy="8.2" r="3.6" fill="#35A7E8" stroke="#6B4539" stroke-width="1.3"/>
+        <circle cx="8.2" cy="15.8" r="3.6" fill="#EE5275" stroke="#6B4539" stroke-width="1.3"/>
+        <circle cx="15.8" cy="15.8" r="3.6" fill="#F59E22" stroke="#6B4539" stroke-width="1.3"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Top-Right Whisper-Quiet Frosted Restart Circle -->
+  <button
+    type="button"
+    class="corner-btn corner-btn--restart is-empty-board"
+    id="btn-restart"
+    aria-label="Restart Game"
+  >
+    <svg viewBox="0 0 24 24" class="corner-icon" aria-hidden="true">
+      <path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/>
+      <path d="M19.5 4.8v4.6h-4.6" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </button>
+
+  <main class="stage" id="stage">
+    <!-- Top (Portrait) / Left (Landscape): Bot Medallion (bot) | P2 Parakeet (2p) | 4-Color Clover (4p) -->
+    <section class="flank flank--p2" id="flank-p2" aria-label="Baby Elephant">
+      <div class="bot-medallion" id="bot-medallion" data-emotion="idle" aria-hidden="true">
+        <span class="medallion-halo"></span>
+        <span class="medallion-ring">
+          <img class="medallion-img" id="bot-img" src="./assets/elephant-bot.png" alt="" draggable="false">
+        </span>
+        <span class="thinking-dots">
+          <span></span><span></span><span></span>
+        </span>
+        <span class="emotion-ornament"></span>
+      </div>
+
+      <div class="p2-saucer" id="p2-saucer" hidden aria-hidden="true">
+        <span class="saucer-halo"></span>
+        <span class="saucer-ring">
+          <img class="saucer-img" id="p2-saucer-img" src="./assets/parrot.png" alt="" draggable="false">
+        </span>
+      </div>
+
+      <div class="fourp-clover" id="fourp-clover" hidden aria-hidden="true">
+        <span class="clover-dot clover-dot--green" data-player="green">
+          <img class="clover-dot-img" id="clover-img-green" src="./assets/parrot.png" alt="" draggable="false">
+        </span>
+        <span class="clover-dot clover-dot--blue" data-player="blue">
+          <img class="clover-dot-img" id="clover-img-blue" src="./assets/elephant.png" alt="" draggable="false">
+        </span>
+        <span class="clover-dot clover-dot--red" data-player="red">
+          <img class="clover-dot-img" id="clover-img-red" src="./assets/redpanda.png" alt="" draggable="false">
+        </span>
+        <span class="clover-dot clover-dot--yellow" data-player="yellow">
+          <img class="clover-dot-img" id="clover-img-yellow" src="./assets/tiger.png" alt="" draggable="false">
+        </span>
+      </div>
+    </section>
+
+    <!-- Center Hero Bengali Kawaii 15x15 Ludo Board -->
+    <section class="board-stage" id="board-stage">
+      <div class="board-wrap" id="board-wrap">
+        <div class="board-frame" id="board-frame">
+          <div class="board-frame-art" aria-hidden="true">
+            <img class="board-bg-img" id="board-bg-img" src="./assets/board.webp" alt="" draggable="false">
+          </div>
+          <div class="board-playfield" id="board-playfield">
+            <svg
+              class="board-svg"
+              id="board-svg"
+              viewBox="0 0 1500 1500"
+              role="img"
+              aria-label="Bengali Kawaii 15 by 15 Ludo board"
+            ></svg>
+            <div class="token-layer" id="token-layer"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom (Portrait) / Right (Landscape): Tactile Die Dock or Replay Pill -->
+    <section class="flank flank--p1" id="flank-p1" aria-label="Dice Controls">
+      <div class="die-dock" id="die-dock">
+        <div class="active-badge" id="active-badge" aria-hidden="true">
+          <span class="active-badge-halo"></span>
+          <span class="active-badge-ring">
+            <img class="active-badge-img" id="active-badge-img" src="./assets/redpanda.png" alt="" draggable="false">
+          </span>
+        </div>
+
+        <button
+          type="button"
+          class="die-btn is-ready"
+          id="btn-roll"
+          aria-label="Roll Die"
+        >
+          <span class="die-aura" aria-hidden="true"></span>
+          <span class="die-chokka-ring" aria-hidden="true"></span>
+          <span class="die-cube" id="die-cube" data-value="6" aria-hidden="true">
+            <span class="die-face">
+              <span class="die-pip die-pip--tl"></span>
+              <span class="die-pip die-pip--tr"></span>
+              <span class="die-pip die-pip--ml"></span>
+              <span class="die-pip die-pip--mc"></span>
+              <span class="die-pip die-pip--mr"></span>
+              <span class="die-pip die-pip--bl"></span>
+              <span class="die-pip die-pip--br"></span>
+            </span>
+          </span>
+        </button>
+      </div>
+
+      <button
+        type="button"
+        class="replay-pill"
+        id="btn-play-again"
+        hidden
+        aria-label="Play Again"
+      >
+        <span class="replay-tokens" id="replay-tokens" aria-hidden="true"></span>
+        <span class="replay-icon-wrap" aria-hidden="true">
+          <svg viewBox="0 0 24 24" class="replay-icon">
+            <path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M19.5 4.6v4.8h-4.8" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+      </button>
+    </section>
+  </main>
+
+  <canvas id="fx-canvas" class="fx-canvas" aria-hidden="true"></canvas>
+  <div id="sr-status" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
