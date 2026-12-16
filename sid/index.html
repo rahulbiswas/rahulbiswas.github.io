@@ -158,7 +158,7 @@
             margin: 0 0 1.25rem;
         }
 
-        /* StockTest and Remake get wide rows of their own; the rest share the grid. */
+        /* HYPRSTRIKE and Remake get wide rows of their own; the rest share the grid. */
         .featured {
             display: flex;
             align-items: center;
@@ -272,7 +272,7 @@
 
         /* Caption block under each grid tile. */
         .tile { margin: 0; }
-        /* Smaller than the featured posters so StockTest and Remake lead. */
+        /* Smaller than the featured posters so HYPRSTRIKE and Remake lead. */
         .tile > a { text-align: left; }
         .tile > a img { width: 210px; }
         .tile figcaption { padding: 0.85rem 0.15rem 0; text-align: left; }
@@ -347,28 +347,22 @@
     <h2 class="section">Projects</h2>
 
     <div class="featured">
-        <a href="stocktest/">
-            <img src="stocktest.png" alt="StockTest Project">
+        <a href="hyprstrike/">
+            <img src="hyprstrike.png" alt="HYPRSTRIKE Project">
         </a>
         <div class="featured-body">
-            <h3 class="proj-title"><a href="stocktest/">StockTest</a></h3>
+            <h3 class="proj-title"><a href="hyprstrike/">HYPRSTRIKE</a></h3>
             <p class="proj-desc">
-                Backtest a stock-picking strategy against buying and holding the S&amp;P 500, scored
-                net of capital-gains tax, commissions and slippage, because that is where most
-                strategies quietly stop beating the market. Pair any of ten pickers with any of ten
-                timers for 100 strategies, each benchmarked against SPY. The engine runs entirely in
-                your browser, so there is no server and no account.
+                A battle royale on a snowy resort island that runs in the browser. Drop from a
+                helicopter against 49 bots, loot weapons and armor, and reach the extraction
+                helicopter before the rising sea covers the island. Each of the eight zones has its
+                own hazard: a tidal wave, a fog bank, a dam that breaks, a temple held by guards.
             </p>
             <p class="proof">
-                Built twice, in Python and in JavaScript, with tests that run the same 25 backtests
-                through both versions and check that every one of the 300,508 numbers they produce
-                matches.
+                The bots run on behavior trees with their own sight and hearing, and more than 400
+                automated tests have to pass before a build goes out.
             </p>
-            <p class="stack">JavaScript &middot; Python</p>
-            <a class="code-link" href="https://github.com/siddharthajbiswas/StockTest" target="_blank" rel="noopener noreferrer">
-                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
-                Code
-            </a>
+            <p class="stack">Godot &middot; GDScript &middot; WebGL</p>
         </div>
     </div>
 
@@ -398,16 +392,21 @@
 
     <div class="grid-container">
         <figure class="tile">
-            <a href="hyprstrike/">
-                <img src="hyprstrike.png" alt="HYPRSTRIKE Project">
+            <a href="stocktest/">
+                <img src="stocktest.png" alt="StockTest Project">
             </a>
             <figcaption>
-                <h3 class="proj-title"><a href="hyprstrike/">HYPRSTRIKE</a></h3>
+                <h3 class="proj-title"><a href="stocktest/">StockTest</a></h3>
                 <p class="proj-desc">
-                    A browser battle royale on a snowy resort island: drop in against 49 bots, loot
-                    up, and reach the extraction helicopter before the sea covers the island.
+                    Backtest a stock-picking strategy against buying and holding the S&amp;P 500, net
+                    of capital-gains tax, commissions and slippage. Built twice, in Python and
+                    JavaScript, with tests that check the two agree on every number.
                 </p>
-                <p class="stack">Godot &middot; GDScript &middot; WebGL</p>
+                <p class="stack">JavaScript &middot; Python</p>
+                <a class="code-link" href="https://github.com/siddharthajbiswas/StockTest" target="_blank" rel="noopener noreferrer">
+                    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+                    Code
+                </a>
             </figcaption>
         </figure>
         <figure class="tile">
