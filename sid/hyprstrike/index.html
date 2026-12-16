@@ -70,33 +70,143 @@ body {
 	display: none;
 }
 
-/* HYPRSTRIKE: a gold loading bar with a percentage under the logo. */
-#status-progress {
-	bottom: 14%;
-	width: min(520px, 60%);
-	height: 14px;
-	margin: 0 auto;
-	appearance: none;
-	-webkit-appearance: none;
-	border: 2px solid #ffcc40;
-	border-radius: 9px;
-	background: #1c2029;
+/* HYPRSTRIKE (2026-12-14): the startup screen matches the game's loading
+   screen: the island painting drifting behind, the logo, a slanted
+   segmented bar with a big percentage, HYPR's status line and tips. Sized
+   in --u, one pixel of the game's 1600x900 layout, so it lines up with the
+   in-game loading screen at any window size. */
+@font-face {
+	font-family: 'Teko';
+	src: url('fonts/Teko-Variable.ttf') format('truetype');
+	font-weight: 300 700;
+	font-display: swap;
+}
+#status {
+	--u: min(0.0625vw, 0.11111vh);
+	--hs-yellow: #f7c843;
+	--hs-font: 'Teko', 'Arial Narrow', 'Helvetica Neue', sans-serif;
+	background: #08090c;
 	overflow: hidden;
 }
-#status-progress::-webkit-progress-bar { background: #1c2029; }
-#status-progress::-webkit-progress-value { background: #ffcc40; }
-#status-progress::-moz-progress-bar { background: #ffcc40; }
-
-#status-label {
+#status-progress { display: none !important; }
+#hs-bg {
 	position: absolute;
-	left: 0;
-	right: 0;
-	bottom: calc(14% - 34px);
-	text-align: center;
-	font: 600 15px/1 'Noto Sans', 'Segoe UI', Arial, sans-serif;
-	letter-spacing: 0.08em;
-	color: #c9ced8;
+	inset: -3%;
+	background: url('loading_bg.jpg') 45% 40% / cover no-repeat;
+	animation: hs-drift 40s ease-in-out infinite alternate;
 }
+@keyframes hs-drift {
+	from { transform: scale(1.04); }
+	to { transform: scale(1.13) translate(-1.5%, -1%); }
+}
+#hs-shade {
+	position: absolute;
+	inset: 0;
+	background:
+		repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.09) 0 1px, transparent 1px 3px),
+		linear-gradient(0deg, rgba(8, 9, 12, 0.88) 0%, rgba(8, 9, 12, 0) 42%),
+		linear-gradient(90deg, rgba(8, 9, 12, 0.93) 0%, rgba(8, 9, 12, 0.72) 30%, rgba(8, 9, 12, 0.12) 62%, rgba(8, 9, 12, 0) 100%);
+}
+#hs-top {
+	position: absolute;
+	top: calc(52 * var(--u));
+	right: calc(56 * var(--u));
+	font: 560 calc(24 * var(--u)) / 1 var(--hs-font);
+	letter-spacing: 0.03em;
+	color: #9aa1ad;
+	text-align: right;
+}
+#hs-top i {
+	display: block;
+	width: calc(240 * var(--u));
+	height: calc(10 * var(--u));
+	margin: 0 0 calc(18 * var(--u)) auto;
+	background: repeating-linear-gradient(-60deg, var(--hs-yellow) 0 calc(7 * var(--u)), transparent calc(7 * var(--u)) calc(15 * var(--u)));
+}
+#hs-block {
+	position: absolute;
+	left: calc(80 * var(--u));
+	bottom: calc(66 * var(--u));
+	width: calc(780 * var(--u));
+}
+#hs-block #status-splash {
+	position: static;
+	display: block;
+	width: calc(430 * var(--u));
+	height: auto;
+	max-width: none;
+	max-height: none;
+	margin: 0 0 calc(30 * var(--u)) calc(-8 * var(--u));
+}
+#hs-row {
+	display: flex;
+	align-items: center;
+	gap: calc(18 * var(--u));
+}
+#hs-bar {
+	position: relative;
+	width: calc(640 * var(--u));
+	height: calc(26 * var(--u));
+	overflow: hidden;
+	background: rgba(255, 255, 255, 0.1);
+	transform: skewX(-18deg);
+	-webkit-mask: repeating-linear-gradient(90deg, #000 0 calc(100% / 30 - 5 * var(--u)), transparent calc(100% / 30 - 5 * var(--u)) calc(100% / 30));
+	mask: repeating-linear-gradient(90deg, #000 0 calc(100% / 30 - 5 * var(--u)), transparent calc(100% / 30 - 5 * var(--u)) calc(100% / 30));
+}
+#hs-fill {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	left: 0;
+	width: 0;
+	background: var(--hs-yellow);
+	transition: width 0.3s ease-out;
+}
+#hs-bar.indeterminate #hs-fill {
+	width: 28%;
+	animation: hs-sweep 1.3s linear infinite;
+}
+@keyframes hs-sweep {
+	from { left: -28%; }
+	to { left: 100%; }
+}
+#hs-pct {
+	min-width: 3em;
+	font: 680 calc(40 * var(--u)) / 1 var(--hs-font);
+	color: var(--hs-yellow);
+}
+#status-label {
+	margin-top: calc(6 * var(--u));
+	font: 520 calc(28 * var(--u)) / 1.2 var(--hs-font);
+	letter-spacing: 0.02em;
+	color: rgba(238, 240, 244, 0.85);
+}
+#status-label::after {
+	content: '_';
+	animation: hs-blink 1s steps(1) infinite;
+}
+@keyframes hs-blink {
+	55% { opacity: 0; }
+}
+#hs-tip {
+	position: absolute;
+	right: calc(70 * var(--u));
+	bottom: calc(72 * var(--u));
+	width: calc(454 * var(--u));
+	padding: calc(14 * var(--u)) calc(22 * var(--u)) calc(18 * var(--u)) calc(24 * var(--u));
+	background: rgba(8, 9, 13, 0.82);
+	border-left: calc(5 * var(--u)) solid var(--hs-yellow);
+	font: 500 calc(29 * var(--u)) / 1.15 var(--hs-font);
+	color: #eef0f4;
+}
+#hs-tip b {
+	display: block;
+	margin-bottom: calc(2 * var(--u));
+	font-weight: 680;
+	font-size: calc(26 * var(--u));
+	color: var(--hs-yellow);
+}
+#hs-tip-text { transition: opacity 0.25s; }
 
 #desktop-needed {
 	position: absolute;
@@ -121,6 +231,47 @@ body {
 	border: 1px solid #ffcc40;
 	background: transparent;
 	color: #ffcc40;
+}
+
+/* HYPRSTRIKE: the intro video (web/intro.mp4), played while the game loads. */
+#intro {
+	position: absolute;
+	inset: 0;
+	display: none;
+	background: black;
+	z-index: 4;
+	transition: opacity 0.45s ease;
+}
+#intro video {
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+	display: block;
+}
+#intro-skip, #intro-play {
+	position: absolute;
+	font: 600 15px/1 'Noto Sans', 'Segoe UI', Arial, sans-serif;
+	letter-spacing: 0.12em;
+	color: #ffcc40;
+	background: rgba(10, 12, 18, 0.55);
+	border: 1px solid rgba(255, 204, 64, 0.7);
+	border-radius: 8px;
+	cursor: pointer;
+}
+#intro-skip {
+	right: 28px;
+	bottom: 26px;
+	padding: 10px 18px;
+}
+#intro-skip:hover, #intro-play:hover { background: rgba(255, 204, 64, 0.18); }
+#intro-skip small { color: #c9ced8; font-weight: 400; letter-spacing: 0.04em; margin-left: 8px; }
+#intro-play {
+	left: 50%;
+	top: 50%;
+	transform: translate(-50%, -50%);
+	padding: 18px 34px;
+	font-size: 20px;
+	display: none;
 }
 
 #status-notice {
@@ -151,10 +302,23 @@ body {
 		</noscript>
 
 		<div id="status">
-			<img id="status-splash" class="show-image--true fullsize--false use-filter--true" src="index.png" alt="">
+			<div id="hs-bg"></div>
+			<div id="hs-shade"></div>
+			<div id="hs-top"><i></i>HYPR&nbsp;&nbsp;//&nbsp;&nbsp;ORBITAL DEFENSE NETWORK</div>
+			<div id="hs-block">
+				<img id="status-splash" class="show-image--true fullsize--false use-filter--true" src="index.png" alt="HYPRSTRIKE">
+				<div id="hs-row"><div id="hs-bar" class="indeterminate"><div id="hs-fill"></div></div><div id="hs-pct"></div></div>
+				<div id="status-label">&gt; CONNECTING</div>
+			</div>
+			<div id="hs-tip"><b>TIP</b><span id="hs-tip-text">Poison water hurts more the longer you stay in. Climb out and the damage resets.</span></div>
 			<progress id="status-progress"></progress>
-			<div id="status-label">LOADING</div>
 			<div id="status-notice"></div>
+		</div>
+
+		<div id="intro">
+			<video id="intro-video" src="intro.mp4" preload="auto" playsinline></video>
+			<button id="intro-play" type="button">&#9654; PLAY INTRO</button>
+			<button id="intro-skip" type="button">SKIP &#9656;&#9656;<small>Esc</small></button>
 		</div>
 
 		<div id="desktop-needed">
@@ -172,15 +336,79 @@ window.addEventListener('keydown', (e) => {
 		location.reload();
 	}
 }, true);
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":17684680,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":47341816,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
+// Loading progress on the startup screen. Set before the engine is made:
+// init() reads it.
+GODOT_CONFIG['onProgress'] = function (current, total) {
+	const bar = document.getElementById('hs-bar');
+	if (!bar) {
+		return;
+	}
+	const fill = document.getElementById('hs-fill');
+	const pct = document.getElementById('hs-pct');
+	const label = document.getElementById('status-label');
+	if (current > 0 && total > 0) {
+		const p = Math.min(100, Math.floor(current / total * 100));
+		bar.classList.remove('indeterminate');
+		fill.style.width = p + '%';
+		pct.textContent = p + '%';
+		label.textContent = p >= 100 ? '> STARTING UP' : '> DOWNLOADING HYPRSTRIKE';
+	} else {
+		bar.classList.add('indeterminate');
+		pct.textContent = '';
+	}
+};
+// Tips on the startup screen, a new one every few seconds.
+(function () {
+	const tips = [
+		'Poison water hurts more the longer you stay in. Climb out and the damage resets.',
+		'Every 3 kills earns a HYPR power: an orbital strike, flood control or a Legendary drop.',
+		'An orbital strike lands 15 seconds after its red circle appears. Move.',
+		'The real landing pad is revealed at phase 5. Look for the column of light.',
+		'The helicopter takes 1 to 2 teams. If the pad is overloaded, it waits while the flood closes in.',
+	];
+	let i = 0;
+	const timer = setInterval(() => {
+		const el = document.getElementById('hs-tip-text');
+		if (!el) {
+			clearInterval(timer);
+			return;
+		}
+		el.style.opacity = 0;
+		setTimeout(() => {
+			i = (i + 1) % tips.length;
+			el.textContent = tips[i];
+			el.style.opacity = 1;
+		}, 250);
+	}, 5500);
+}());
+// A steady frame rate on fast screens: the game sets window.hyprFrameCap (frames a second, 0 =
+// every frame the screen offers; see Settings.frame_cap) and the frames in between are skipped.
+// Each caller is timed by itself, so the page's own animations and the game don't starve each other.
+window.hyprFrameCap = 60;
+(function () {
+	const raf = window.requestAnimationFrame.bind(window);
+	const last = new WeakMap();
+	window.requestAnimationFrame = function (cb) {
+		return raf(function tick(ts) {
+			const cap = window.hyprFrameCap || 0;
+			// 3 ms of slack: a 60 Hz screen's frames (16.7 ms apart) all pass a cap of 60.
+			if (cap > 0 && ts - (last.get(cb) ?? -1e9) < 1000 / cap - 3) {
+				raf(tick);
+				return;
+			}
+			last.set(cb, ts);
+			cb(ts);
+		});
+	};
+}());
 const engine = new Engine(GODOT_CONFIG);
 
 (function () {
 	const statusOverlay = document.getElementById('status');
 	const statusProgress = document.getElementById('status-progress');
 	const statusNotice = document.getElementById('status-notice');
-	const statusLabel = document.getElementById('status-label');
 
 	let initializing = true;
 	let statusMode = '';
@@ -323,20 +551,113 @@ const engine = new Engine(GODOT_CONFIG);
 		window.matchMedia('(any-pointer: fine)').addEventListener('change', check);
 	}
 
+	// The intro video (Sid, 2026-12-13: "put the video in the game with a skip
+	// button"). Plays every load; Skip or Esc ends it. Resolves when it ends,
+	// is skipped, or can't play. Left out with ?bench=… (automated runs) or ?nointro.
+	// The game starts behind it as soon as it has downloaded (Sid, 2026-12-15:
+	// "the skip button for the intro video takes too long"): window.hyprIntro
+	// tells the game to stay silent and hold its menu until the video is over
+	// (ui/Main.gd calls onDone's other end), so SKIP shows the menu at once.
+	// The promise it returns resolves once the video is under way (or there
+	// is none, or it is over): the game starts then, not before, so its
+	// start-up doesn't hold the video's first frames back.
+	function playIntro() {
+		const intro = document.getElementById('intro');
+		const params = new URLSearchParams(window.location.search);
+		if (params.has('bench') || params.has('nointro') || params.has('test')) {
+			intro.remove();
+			return Promise.resolve();
+		}
+		const video = document.getElementById('intro-video');
+		const play = document.getElementById('intro-play');
+		const skip = document.getElementById('intro-skip');
+		window.hyprIntro = { playing: true, onDone: null };
+		return new Promise((resolve) => {
+			let done = false;
+			const onKey = (e) => {
+				// No key reaches the game's menu while the video is over it.
+				if (!e.metaKey && !e.ctrlKey) {
+					e.stopPropagation();
+				}
+				if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+					e.preventDefault();
+					finish();
+				}
+			};
+			const swallow = (e) => {
+				if (!e.metaKey && !e.ctrlKey) {
+					e.stopPropagation();
+				}
+			};
+			function finish() {
+				if (done) {
+					return;
+				}
+				done = true;
+				window.removeEventListener('keydown', onKey, true);
+				window.removeEventListener('keyup', swallow, true);
+				video.pause();
+				intro.style.transition = 'opacity 0.18s ease-out';
+				intro.style.opacity = '0';
+				intro.style.pointerEvents = 'none';  // the menu underneath takes clicks at once
+				setTimeout(() => {
+					video.removeAttribute('src');
+					video.load();  // frees the decoder and stops any download still running
+					intro.remove();
+				}, 200);
+				window.hyprIntro.playing = false;
+				try {
+					if (window.hyprIntro.onDone) {
+						window.hyprIntro.onDone();
+					}
+				} catch (err) {
+					console.error(err);
+				}
+				// The game's sound was made before any click: a key the game
+				// ignores lets the engine resume it, and gives it the keyboard.
+				const canvas = document.getElementById('canvas');
+				if (canvas) {
+					canvas.focus();
+					for (const type of ['keydown', 'keyup']) {
+						canvas.dispatchEvent(new KeyboardEvent(type, { key: 'F15', code: 'F15', bubbles: true }));
+					}
+				}
+				resolve();
+			}
+			video.addEventListener('playing', () => setTimeout(resolve, 400), { once: true });
+			window.addEventListener('keydown', onKey, true);
+			window.addEventListener('keyup', swallow, true);
+			skip.addEventListener('click', finish);
+			video.addEventListener('ended', finish);
+			video.addEventListener('error', finish);
+			play.addEventListener('click', () => {
+				play.style.display = 'none';
+				video.play().catch(finish);
+			});
+			intro.style.display = 'block';
+			video.play().catch((err) => {
+				// Browsers block sound until the page has been clicked: ask for the click.
+				if (err && err.name === 'NotAllowedError') {
+					play.style.display = 'block';
+					resolve();
+				} else {
+					finish();
+				}
+			});
+		});
+	}
+
+	// What engine.startGame() does (init, preload the pack, start), split so
+	// the intro plays over it from the first moment: the game downloads and
+	// then starts behind the video, held silent until the video is over.
 	function run() {
 		setStatusMode('progress');
-		engine.startGame({
-			'onProgress': function (current, total) {
-				if (current > 0 && total > 0) {
-					statusProgress.value = current;
-					statusProgress.max = total;
-					statusLabel.textContent = 'LOADING ' + Math.min(100, Math.floor(current / total * 100)) + '%';
-				} else {
-					statusProgress.removeAttribute('value');
-					statusProgress.removeAttribute('max');
-				}
-			},
-		}).then(() => {
+		const exe = GODOT_CONFIG['executable'];
+		const pack = GODOT_CONFIG['mainPack'] || `${exe}.pck`;
+		const loaded = Promise.all([engine.init(exe), engine.preloadFile(pack, pack)]);
+		Promise.all([loaded, playIntro()]).then(() => engine.start({
+			'args': ['--main-pack', pack].concat(GODOT_CONFIG['args'] || []),
+		})).then(() => {
 			setStatusMode('hidden');
 		}, displayFailureNotice);
 	}
