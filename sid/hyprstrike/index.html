@@ -326,6 +326,172 @@ body {
 			<div id="gate-text"></div>
 		</div>
 
+		<script>
+// Play log: how long each visit lasts and roughly where it is from (city
+// level, from a public lookup of the visitor's address; the address itself
+// and anything finer are not kept). One line per beat goes to a Google Form
+// whose answers land in a sheet: at the start, each minute the page is in
+// view, when a match starts or ends, and when the page is left. The latest
+// line of a visit (sid) is the whole of it.
+// Off on localhost, off for good in a browser opened once with ?log=0, and
+// off until FORM and FIELD are filled in. ?who=name (kept by the browser)
+// labels a visitor's lines.
+// Two more kinds of line ride the same way: a match's trace (t1: where the
+// player went, fights, deaths, where they stuck, frame rate; ui/PlayTrace.gd)
+// and the playtest notes from the end screen (n1).
+// On Sid's own machine (localhost:8060) nothing goes to the form; the match is
+// recorded for review instead: a picture of the canvas every 2 s of a match,
+// and the trace, saved by tools/serve_web.py under recordings/. ?rec=0 turns
+// that off for a visit.
+window.hyprLog = (function () {
+	const FORM = '1FAIpQLScdEgTj9rYEFAirJabwTp99T0cxRaiMciG9m8k3NvyOm3q7LA'; // docs.google.com/forms/d/e/<FORM>/formResponse
+	const FIELD = '599191323'; // its one question: entry.<FIELD>
+	const q = new URLSearchParams(location.search);
+	const store = (k, v) => {
+		try {
+			if (v === undefined) { return localStorage.getItem(k); }
+			localStorage.setItem(k, v);
+		} catch (e) { /* private window: nothing kept */ }
+		return v === undefined ? null : v;
+	};
+	const id = () => Math.random().toString(36).slice(2, 10);
+	if (q.has('log')) { store('hypr_log', q.get('log')); }
+	if (q.has('who')) { store('hypr_who', q.get('who')); }
+	const local = /^(localhost$|127\.|10\.|192\.168\.|\[?::1)/.test(location.hostname) || location.protocol === 'file:';
+	const trial = local && q.get('log') === 'test';
+	const on = FORM !== '' && FIELD !== '' && store('hypr_log') !== '0' && (!local || trial);
+	const url = trial && q.get('logto') ? q.get('logto') : 'https://docs.google.com/forms/d/e/' + FORM + '/formResponse';
+	const ua = navigator.userAgent;
+	const device = (/Mobi|Android|iPhone|iPad/.test(ua) || (navigator.maxTouchPoints > 1 && /Mac/.test(ua)) ? 'touch' : 'desktop') + ' ' +
+		(/Edg\//.test(ua) ? 'Edge' : /Firefox\//.test(ua) ? 'Firefox' : /Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : 'other') + ' ' +
+		(/Windows/.test(ua) ? 'Windows' : /Android/.test(ua) ? 'Android' : /iPhone|iPad/.test(ua) ? 'iOS' : /Mac/.test(ua) ? 'Mac' : /Linux/.test(ua) ? 'Linux' : '?') +
+		' ' + screen.width + 'x' + screen.height;
+	let zone = '';
+	try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) { /* none */ }
+	const s = {
+		sid: id(), vid: store('hypr_vid') || store('hypr_vid', id()), who: store('hypr_who') || '', t0: Date.now(),
+		seen: 0, played: 0, matches: 0, finished: 0, best: 0, elims: 0, state: 'loading', city: '', region: '', country: '', seq: 0, part: 0,
+	};
+	// Time in view, and of that the time in a match (the flight in counts).
+	let last = Date.now();
+	const playing = () => s.state === 'flight' || s.state === 'match';
+	const tick = () => {
+		const now = Date.now();
+		const d = Math.min(now - last, 5000);
+		last = now;
+		if (document.visibilityState === 'visible') {
+			s.seen += d;
+			if (playing()) { s.played += d; }
+		}
+	};
+	const clean = (v) => String(v === undefined || v === null ? '' : v).replace(/[|\r\n]/g, ' ').slice(0, 40);
+	// v1 | visit | browser | who | started (UTC) | s on the page | s in view | s in a match | matches started | finished |
+	// best place | eliminations | where it stands | city | region | country | time zone | device | line number
+	const row = () => ['v1', s.sid, s.vid, s.who, new Date(s.t0).toISOString(), Math.round((Date.now() - s.t0) / 1000), Math.round(s.seen / 1000),
+		Math.round(s.played / 1000), s.matches, s.finished, s.best, s.elims, s.state, s.city, s.region, s.country, zone, device, ++s.seq].map(clean).join('|');
+	const post = (line) => {
+		const body = new URLSearchParams();
+		body.set('entry.' + FIELD, line);
+		try {
+			fetch(url, { method: 'POST', mode: 'no-cors', body: body, keepalive: true, credentials: 'omit', referrerPolicy: 'no-referrer' }).catch(() => {});
+		} catch (e) {
+			try { navigator.sendBeacon(url, body); } catch (e2) { /* not sent */ }
+		}
+	};
+	let sent = 0;
+	const send = (now) => {
+		if (!on || (now !== true && Date.now() - sent < 1500)) { return; }
+		sent = Date.now();
+		tick();
+		post(row());
+	};
+	// The recorder (Sid's own machine only). It stops itself the first time
+	// the server does not take a piece (an older serve_web.py).
+	let rec = local && q.get('rec') !== '0' && (location.port === '8060' || q.get('rec') === 'test');
+	const keep = (name, body) => {
+		if (!rec) { return; }
+		fetch('/rec/' + s.sid + '/' + name, { method: 'POST', body: body }).then((r) => { if (!r.ok) { rec = false; } }).catch(() => { rec = false; });
+	};
+	let film = null;
+	let shot = 0;
+	const start_film = () => {
+		const cv = document.getElementById('canvas');
+		if (!rec || film || !cv || !cv.captureStream) { return; }
+		// One frame a second off the canvas into a video nobody sees; every
+		// 2 s the latest is drawn small and kept as a JPEG.
+		const video = document.createElement('video');
+		video.muted = true;
+		video.playsInline = true;
+		video.srcObject = cv.captureStream(1);
+		video.play().catch(() => {});
+		const small = document.createElement('canvas');
+		film = setInterval(() => {
+			if (!rec) { clearInterval(film); return; }
+			if (!playing() || document.visibilityState !== 'visible' || video.readyState < 2 || !video.videoWidth) { return; }
+			small.width = 640;
+			small.height = Math.round(640 * video.videoHeight / video.videoWidth);
+			small.getContext('2d').drawImage(video, 0, 0, small.width, small.height);
+			small.toBlob((b) => { if (b) { keep(String(++shot).padStart(5, '0') + '.jpg', b); } }, 'image/jpeg', 0.55);
+		}, 2000);
+	};
+	const long = (v, most) => String(v === undefined || v === null ? '' : v).replace(/[|\r\n]/g, ' ').slice(0, most);
+	const get = (from) => {
+		const stop = new AbortController();
+		setTimeout(() => stop.abort(), 4000);
+		return fetch(from, { signal: stop.signal, credentials: 'omit', referrerPolicy: 'no-referrer' });
+	};
+	const place = () => get('https://get.geojs.io/v1/ip/geo.json').then((r) => r.json()).then((g) => {
+		s.city = g.city || '';
+		s.region = g.region || '';
+		s.country = g.country_code || '';
+	}).catch(() => get('https://www.cloudflare.com/cdn-cgi/trace').then((r) => r.text()).then((t) => {
+		// Country, and the nearest of that network's sites (an airport code).
+		s.country = (/^loc=(.*)$/m.exec(t) || [])[1] || '';
+		s.city = 'near ' + ((/^colo=(.*)$/m.exec(t) || [])[1] || '?');
+	})).catch(() => {});
+	if (on) {
+		setInterval(tick, 1000);
+		place().then(() => send(true));
+		setInterval(() => {
+			if (document.visibilityState === 'visible' && Date.now() - s.t0 < 6 * 3600e3) { send(); }
+		}, 60000);
+		document.addEventListener('visibilitychange', () => {
+			if (document.visibilityState === 'hidden') { send(); } else { last = Date.now(); }
+		});
+		window.addEventListener('pagehide', () => send());
+	}
+	return {
+		on: on,
+		// From the game (ui/PlayLog.gd): {state: menu | lobby | flight | match | end, place, elims}.
+		set: (o) => {
+			if (!o || !o.state || o.state === s.state) { return; }
+			tick();
+			const was = playing();
+			s.state = String(o.state);
+			if (playing() && !was) { s.matches += 1; start_film(); }
+			if (s.state === 'end') {
+				s.finished += 1;
+				if (o.place > 0 && (s.best === 0 || o.place < s.best)) { s.best = o.place; }
+				s.elims += o.elims > 0 ? o.elims : 0;
+			}
+			if (s.state !== 'lobby') { send(true); }
+		},
+		// A stretch of a match's trace (ui/PlayTrace.gd).
+		trace: (text) => {
+			const line = ['t1', s.sid, s.vid, clean(s.who), 'm' + s.matches, ++s.part, long(text, 1800)].join('|');
+			if (on) { post(line); }
+			keep('trace', line + '\n');
+		},
+		// The end screen's playtest notes (ui/FeedbackPanel.gd).
+		note: (o) => {
+			const line = ['n1', s.sid, s.vid, clean(s.who), 'm' + s.matches, long(o.felt_bad, 600), long(o.best_weapon, 40), long(o.worst_weapon, 40),
+				long(o.stuck_without_building, 40), long(o.stuck_where, 300)].join('|');
+			if (on) { post(line); }
+			keep('trace', line + '\n');
+		},
+	};
+}());
+		</script>
 		<script src="index.js"></script>
 		<script>
 // Reload (Cmd+R, Ctrl+R, F5): the game takes the keyboard, so the browser
@@ -336,7 +502,7 @@ window.addEventListener('keydown', (e) => {
 		location.reload();
 	}
 }, true);
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":47341816,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":48387880,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 // Loading progress on the startup screen. Set before the engine is made:
 // init() reads it.
