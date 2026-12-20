@@ -287,6 +287,39 @@ body {
 	text-align: center;
 	z-index: 1;
 }
+/* Full screen, top right of the page (Sid, 2026-12-20: "add an option to make
+   the game fullscreen in the top right corner of the page as a whole"). Over
+   everything (loading screen, intro, menus); hidden while the game has the
+   mouse (pointer lock), so it never sits over the HUD in play. */
+#fs-btn {
+	position: fixed;
+	top: 10px;
+	right: 10px;
+	z-index: 50;
+	width: 36px;
+	height: 36px;
+	padding: 0;
+	border: 1px solid rgba(255, 255, 255, 0.18);
+	border-radius: 4px;
+	background: rgba(8, 10, 14, 0.55);
+	color: rgba(255, 255, 255, 0.78);
+	cursor: pointer;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	transition: color 0.12s, border-color 0.12s, background 0.12s;
+}
+#fs-btn:hover, #fs-btn:focus-visible {
+	color: #ffd23c;
+	border-color: rgba(255, 210, 60, 0.7);
+	background: rgba(8, 10, 14, 0.8);
+	outline: none;
+}
+#fs-btn svg { width: 20px; height: 20px; display: block; }
+#fs-btn .fs-out { display: none; }
+#fs-btn.on .fs-in { display: none; }
+#fs-btn.on .fs-out { display: block; }
+#fs-btn.hidden { display: none; }
 		</style>
 		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
@@ -296,6 +329,59 @@ body {
 		<canvas id="canvas">
 			Your browser does not support the canvas tag.
 		</canvas>
+		<button id="fs-btn" type="button" title="Full screen" aria-label="Full screen">
+			<svg class="fs-in" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5"/></svg>
+			<svg class="fs-out" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M7 2v5H2M18 7h-5V2M13 18v-5h5M2 13h5v5"/></svg>
+		</button>
+		<script>
+// The full screen button (#fs-btn): the whole page, not just the game's canvas.
+// In full screen the movement and common Ctrl keys are kept for the game
+// (Keyboard Lock, Chrome and Edge), so Ctrl+W while running forward can't close
+// the tab; Esc is not locked and still leaves full screen as usual.
+(function () {
+	const btn = document.getElementById('fs-btn');
+	const root = document.documentElement;
+	const LOCK = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyQ', 'KeyE', 'KeyR', 'KeyF', 'KeyT', 'KeyN'];
+	const isFull = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+	function update() {
+		const on = isFull();
+		btn.classList.toggle('on', on);
+		btn.title = on ? 'Leave full screen' : 'Full screen';
+		btn.setAttribute('aria-label', btn.title);
+		btn.classList.toggle('hidden', !!document.pointerLockElement);
+		if (navigator.keyboard && navigator.keyboard.lock) {
+			if (on) {
+				navigator.keyboard.lock(LOCK).catch(() => {});
+			} else if (navigator.keyboard.unlock) {
+				navigator.keyboard.unlock();
+			}
+		}
+	}
+	btn.addEventListener('click', (e) => {
+		e.preventDefault();
+		e.stopPropagation();
+		if (isFull()) {
+			(document.exitFullscreen || document.webkitExitFullscreen).call(document);
+		} else {
+			const go = root.requestFullscreen || root.webkitRequestFullscreen;
+			if (go) {
+				const p = go.call(root, { navigationUI: 'hide' });
+				if (p && p.catch) p.catch(() => {});
+			}
+		}
+		btn.blur();
+		// Back to the game, so its keys work at once.
+		const c = document.getElementById('canvas');
+		if (c) c.focus();
+	});
+	// (Mouse down on it never reaches the game below.)
+	btn.addEventListener('mousedown', (e) => e.stopPropagation());
+	document.addEventListener('fullscreenchange', update);
+	document.addEventListener('webkitfullscreenchange', update);
+	document.addEventListener('pointerlockchange', update);
+	update();
+}());
+		</script>
 
 		<noscript>
 			Your browser does not support JavaScript.
@@ -491,6 +577,10 @@ window.hyprLog = (function () {
 			if (on) { post(line); }
 			keep('trace', line + '\n');
 		},
+		// What the hang watchdog (below, window.hyprFault) needs to post an e1
+		// line from its worker while this page can't: where, the token, and
+		// the line's first fields as they stand now.
+		head: () => ({ on: on, url: url, token: TOKEN, prefix: ['e1', s.sid, s.vid, clean(s.who), 'm' + s.matches, clean(s.state)].join('|') }),
 		// The end screen's playtest notes (ui/FeedbackPanel.gd).
 		note: (o) => {
 			const line = ['n1', s.sid, s.vid, clean(s.who), 'm' + s.matches, long(o.felt_bad, 600), long(o.best_weapon, 40), long(o.worst_weapon, 40),
@@ -511,7 +601,7 @@ window.addEventListener('keydown', (e) => {
 		location.reload();
 	}
 }, true);
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":48658436,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":48810884,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 // If the game stops (Sid, 2026-12-19: "the game crashed when i died"; it
 // never did here, so nothing told us what happened): the engine aborting, an
@@ -529,10 +619,10 @@ window.hyprFault = (function () {
 	};
 	let told = false;
 	let minor = 0;  // errors that don't stop it: the first few only
-	const tell = (what, stops) => {
+	const tell = (what, stops, more) => {
 		if (told || (!stops && ++minor > 5)) { return; }
 		told = stops;
-		const text = what + ' || ' + last.slice(-16).join(' / ');
+		const text = what + (more || '') + ' || ' + last.slice(-16).join(' / ');
 		console.error('[crash] ' + text);
 		try { if (window.hyprLog && window.hyprLog.fault) { window.hyprLog.fault(text); } } catch (e) { /* the log is not the game */ }
 		if (!stops) { return; }
@@ -546,7 +636,11 @@ window.hyprFault = (function () {
 	const FATAL = /RuntimeError|Aborted|unreachable|memory access out of bounds|out of memory|Maximum call stack|WebAssembly/i;
 	window.addEventListener('error', (e) => {
 		const what = String(e.message || e.error || 'error') + (e.filename ? ' at ' + e.filename.split('/').pop() + ':' + e.lineno : '');
-		tell(what, FATAL.test(what));
+		// Where in the engine (the wasm functions it was in), for the log: the
+		// on-screen line keeps to `what`. (Sid's "null function at index.js:1",
+		// 2026-12-20, came with nothing else to go on.)
+		const stack = e.error && e.error.stack ? ' || stack: ' + String(e.error.stack).split('\n').slice(1, 12).map((s) => s.trim()).join(' < ').slice(0, 900) : '';
+		tell(what, FATAL.test(what), stack);
 	});
 	window.addEventListener('unhandledrejection', (e) => {
 		const what = String(e.reason && (e.reason.stack || e.reason.message || e.reason));
@@ -575,7 +669,143 @@ window.hyprFault = (function () {
 	} else {
 		watch();
 	}
-	return { hold: hold, tell: tell };
+	return { hold: hold, tell: tell, lines: () => last.slice(-16), told: () => told };
+}());
+// A sound given a volume or pitch that isn't a number (NaN, infinity) makes
+// the browser's audio throw ("The provided float value is non-finite"), and
+// the engine's web audio sets them without checking: thrown mid-frame, that
+// stops the whole game, the picture held where it was. On desktop the same
+// sound would only go quiet. So such a value is dropped here (the sound keeps
+// its last one) and said once, as a minor fault, with where it came from.
+(function () {
+	if (typeof AudioParam === 'undefined') { return; }
+	const d = Object.getOwnPropertyDescriptor(AudioParam.prototype, 'value');
+	if (!d || !d.set || !d.get) { return; }
+	let said = false;
+	Object.defineProperty(AudioParam.prototype, 'value', {
+		configurable: true,
+		enumerable: d.enumerable,
+		get: d.get,
+		set: function (v) {
+			if (typeof v === 'number' && !Number.isFinite(v)) {
+				if (!said) {
+					said = true;
+					const at = String(new Error().stack || '').split('\n').slice(2, 4).join(' / ').slice(0, 200);
+					window.hyprFault.tell('a sound got a value of ' + v + ' (dropped) ' + at, false);
+				}
+				return;
+			}
+			d.set.call(this, v);
+		},
+	});
+}());
+// The page hangs (Sid, 2026-12-19, of dying: "my screen just froze looking
+// up at the guy who killed me"): the game busy in an endless loop answers
+// nothing, so nothing above can tell. A tiny worker of its own runs beside
+// the page: the page pings it every second and hands it the engine's last
+// lines every few seconds. If the page doesn't ping for HANG s while it was
+// in view, the worker posts an e1 line itself ("page hung N s" and those
+// lines; the play log, the same way as hyprLog), and once more when the
+// page pings again (how long it hung). And the other kind: the page answers
+// but the game's frames stopped coming while in view (counted where they
+// pass, window.requestAnimationFrame below): one e1 line, and one when they
+// come again. A tab in the background is not watched (browsers slow its
+// timers and stop its frames). Building a level blocks the page on purpose
+// (about 9 s on a fast Mac): the game says so first (window.hyprHang.expect,
+// ui/PlayLog.gd, from the loading screen) and that stretch gets a minute.
+(function () {
+	const HANG = 8;
+	const say = (what) => {
+		console.error('[hang] ' + what);
+		try { if (window.hyprLog && window.hyprLog.fault) { window.hyprLog.fault(what); } } catch (e) { /* the log is not the game */ }
+	};
+	let worker = null;
+	try {
+		const src = 'const HANG = ' + HANG + ';' + function () {
+			// (In the worker.) Pings: {ping, seen, head, lines}.
+			let last = Date.now();
+			let seen = true;
+			let hung = 0;
+			let head = null;
+			let lines = [];
+			let grace = 0;  // a stall the page said was coming: s allowed
+			let graceUntil = 0;
+			const post = (what) => {
+				const line = (head ? head.prefix : 'e1') + '|' + String(what).replace(/[|\r\n]/g, ' ').slice(0, 1800);
+				self.postMessage(line);
+				if (!head || !head.on) { return; }
+				const body = new URLSearchParams();
+				body.set('t', head.token);
+				body.set('line', line);
+				fetch(head.url, { method: 'POST', mode: 'no-cors', body: body, keepalive: true, credentials: 'omit', referrerPolicy: 'no-referrer' }).catch(() => {});
+			};
+			self.onmessage = (e) => {
+				const d = e.data || {};
+				if (d.head) { head = d.head; }
+				if (d.lines) { lines = d.lines; }
+				if (d.grace !== undefined) { grace = d.grace; graceUntil = d.grace > 0 ? Date.now() + d.grace * 1000 : 0; }
+				if (d.ping) {
+					if (hung) { post('page answered again after ' + Math.round((Date.now() - hung) / 1000) + ' s'); hung = 0; }
+					last = Date.now();
+					seen = !!d.seen;
+				}
+			};
+			// Its own ticks late too: the computer slept or the browser paused
+			// both; nothing hung.
+			let prev = Date.now();
+			setInterval(() => {
+				if (Date.now() - prev > 3000 && !hung) { last = Date.now(); }
+				prev = Date.now();
+				const gap = (Date.now() - last) / 1000;
+				if (!hung && seen && gap >= (last < graceUntil ? Math.max(HANG, grace) : HANG)) {
+					hung = last;
+					post('page hung ' + Math.round(gap) + ' s || ' + lines.join(' / '));
+				}
+			}, 1000);
+		}.toString().replace(/^function \(\) \{/, '').replace(/\}$/, '');
+		worker = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
+		// What it posted, also in the console here (?log=test runs read it).
+		worker.onmessage = (e) => console.error('[hang] ' + e.data);
+	} catch (e) { /* no workers: no watchdog */ }
+	const seen = () => document.visibilityState === 'visible';
+	// The game: a long blocking stretch starts now and may take `s` s (0: it is over).
+	window.hyprHang = { expect: (s) => { if (worker) { worker.postMessage({ ping: Date.now(), seen: seen(), grace: +s || 0 }); } } };
+	// Hidden or shown again: the worker knows at once.
+	document.addEventListener('visibilitychange', () => { if (worker) { worker.postMessage({ ping: Date.now(), seen: seen() }); } });
+	let tick = 0;
+	setInterval(() => {
+		if (!worker) { return; }
+		const m = { ping: Date.now(), seen: seen() };
+		if (tick++ % 3 === 0) {
+			m.lines = window.hyprFault.lines();
+			try { if (window.hyprLog && window.hyprLog.head) { m.head = window.hyprLog.head(); } } catch (e) { /* none */ }
+		}
+		worker.postMessage(m);
+	}, 1000);
+	// The game's frames (hyprFrameCap's wrapper counts them).
+	let count = -1;
+	let still = 0;
+	let since = 0;
+	let stopped = 0;
+	setInterval(() => {
+		const n = window.hyprFrames || 0;
+		if (!seen() || n === 0 || window.hyprFault.told()) {
+			still = 0;
+			count = n;
+			return;
+		}
+		if (n !== count) {
+			if (stopped) { say('frames came again after ' + Math.round((Date.now() - stopped) / 1000) + ' s'); stopped = 0; }
+			count = n;
+			still = 0;
+			return;
+		}
+		if (++still === 1) { since = Date.now(); }
+		if (still >= HANG && !stopped) {
+			stopped = since;
+			say('frames stopped ' + HANG + ' s, the page still answers || ' + window.hyprFault.lines().join(' / '));
+		}
+	}, 1000);
 }());
 GODOT_CONFIG['onPrint'] = function (...args) {
 	window.hyprFault.hold('', args);
@@ -651,6 +881,7 @@ window.hyprFrameCap = 60;
 				return;
 			}
 			last.set(cb, ts);
+			window.hyprFrames = (window.hyprFrames || 0) + 1;
 			cb(ts);
 		});
 	};

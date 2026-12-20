@@ -1,0 +1,140 @@
+{
+	"bodies": {
+		"operator_m": {
+			"bytes": 1163104,
+			"md5": "2b296b85c22a"
+		},
+		"operator_f": {
+			"bytes": 1188384,
+			"md5": "e8b2dbf33024"
+		},
+		"cave_spelunker_m": {
+			"bytes": 1118328,
+			"md5": "739eb75f3516"
+		},
+		"cave_spelunker_f": {
+			"bytes": 1139992,
+			"md5": "da0a813fa1fd"
+		},
+		"cocoa_crew_m": {
+			"bytes": 1295116,
+			"md5": "f5fc4f3142a2"
+		},
+		"cocoa_crew_f": {
+			"bytes": 1125420,
+			"md5": "a119672ab8c4"
+		},
+		"forest_tracker_m": {
+			"bytes": 1169080,
+			"md5": "801cccc9e86b"
+		},
+		"forest_tracker_f": {
+			"bytes": 1142168,
+			"md5": "e0b6e745b8e4"
+		},
+		"harbor_docker_m": {
+			"bytes": 1236692,
+			"md5": "ef5f5de08a9c"
+		},
+		"harbor_docker_f": {
+			"bytes": 1303188,
+			"md5": "0bcd71048d45"
+		},
+		"lift_crew_m": {
+			"bytes": 1182952,
+			"md5": "20ddf6d7607d"
+		},
+		"lift_crew_f": {
+			"bytes": 1184904,
+			"md5": "89867efeba72"
+		},
+		"mountaineer_m": {
+			"bytes": 1301964,
+			"md5": "16d2ad0f1732"
+		},
+		"mountaineer_f": {
+			"bytes": 1257196,
+			"md5": "f8acbdb531e8"
+		},
+		"op_brown_m": {
+			"bytes": 1190176,
+			"md5": "de49d882dbf0"
+		},
+		"op_brown_f": {
+			"bytes": 1272256,
+			"md5": "1468d0de6f6c"
+		},
+		"op_olive_m": {
+			"bytes": 1153152,
+			"md5": "0d716de55e89"
+		},
+		"op_olive_f": {
+			"bytes": 1172032,
+			"md5": "9abb47638bf5"
+		},
+		"op_sand_m": {
+			"bytes": 1254272,
+			"md5": "32328784b932"
+		},
+		"op_sand_f": {
+			"bytes": 1211616,
+			"md5": "c2c215c5d1fb"
+		},
+		"op_slate_m": {
+			"bytes": 1140256,
+			"md5": "45aadabee6eb"
+		},
+		"op_slate_f": {
+			"bytes": 1155072,
+			"md5": "21009f145963"
+		},
+		"rescue_diver_m": {
+			"bytes": 1219852,
+			"md5": "eb77c6967ff1"
+		},
+		"rescue_diver_f": {
+			"bytes": 1159468,
+			"md5": "d029fe272344"
+		},
+		"ski_patrol_m": {
+			"bytes": 1094092,
+			"md5": "eec4efdca065"
+		},
+		"ski_patrol_f": {
+			"bytes": 1090412,
+			"md5": "a2d52c1c6b67"
+		},
+		"snowboarder_m": {
+			"bytes": 1266924,
+			"md5": "738378285f8e"
+		},
+		"snowboarder_f": {
+			"bytes": 1167500,
+			"md5": "90e2ec93618f"
+		},
+		"storm_chaser_m": {
+			"bytes": 1237644,
+			"md5": "770f579df770"
+		},
+		"storm_chaser_f": {
+			"bytes": 1241772,
+			"md5": "a2c27c92a50b"
+		},
+		"street_courier_m": {
+			"bytes": 1200824,
+			"md5": "4bbacaa2abc2"
+		},
+		"street_courier_f": {
+			"bytes": 1128536,
+			"md5": "bfa7af151c86"
+		},
+		"temple_pilgrim_m": {
+			"bytes": 1197912,
+			"md5": "ab8a7a5683ad"
+		},
+		"temple_pilgrim_f": {
+			"bytes": 1157752,
+			"md5": "5899b50eed99"
+		}
+	}
+}
