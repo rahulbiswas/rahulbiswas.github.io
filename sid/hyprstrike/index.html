@@ -329,23 +329,25 @@ body {
 		<script>
 // Play log: how long each visit lasts and roughly where it is from (city
 // level, from a public lookup of the visitor's address; the address itself
-// and anything finer are not kept). One line per beat goes to a Google Form
-// whose answers land in a sheet: at the start, each minute the page is in
+// and anything finer are not kept). One line per beat goes to the play-log sheet
+// (Sid's Google Apps Script web app, tools/playlog/Code.gs, since 2026-12-19:
+// the Google Form before it refused posts from anyone not signed in, 401): at the start, each minute the page is in
 // view, when a match starts or ends, and when the page is left. The latest
 // line of a visit (sid) is the whole of it.
 // Off on localhost, off for good in a browser opened once with ?log=0, and
-// off until FORM and FIELD are filled in. ?who=name (kept by the browser)
+// off if LOGTO is empty. ?who=name (kept by the browser)
 // labels a visitor's lines.
 // Two more kinds of line ride the same way: a match's trace (t1: where the
 // player went, fights, deaths, where they stuck, frame rate; ui/PlayTrace.gd)
-// and the playtest notes from the end screen (n1).
+// and the playtest notes from the end screen (n1). And one more if the game
+// stops (e1): what stopped it and the engine's last words (window.hyprFault).
 // On Sid's own machine (localhost:8060) nothing goes to the form; the match is
 // recorded for review instead: a picture of the canvas every 2 s of a match,
 // and the trace, saved by tools/serve_web.py under recordings/. ?rec=0 turns
 // that off for a visit.
 window.hyprLog = (function () {
-	const FORM = '1FAIpQLScdEgTj9rYEFAirJabwTp99T0cxRaiMciG9m8k3NvyOm3q7LA'; // docs.google.com/forms/d/e/<FORM>/formResponse
-	const FIELD = '599191323'; // its one question: entry.<FIELD>
+	const LOGTO = 'https://script.google.com/macros/s/AKfycbyaBJcHN6Y3QZx1t35SIUbODt6taHGT5jIEMR1GgvXVz0YCBx479o9XCYGJWDcbT_VxLQ/exec';
+	const TOKEN = 'hypr-log-1'; // Code.gs TOKEN: keeps stray posts out (it is no secret)
 	const q = new URLSearchParams(location.search);
 	const store = (k, v) => {
 		try {
@@ -359,8 +361,8 @@ window.hyprLog = (function () {
 	if (q.has('who')) { store('hypr_who', q.get('who')); }
 	const local = /^(localhost$|127\.|10\.|192\.168\.|\[?::1)/.test(location.hostname) || location.protocol === 'file:';
 	const trial = local && q.get('log') === 'test';
-	const on = FORM !== '' && FIELD !== '' && store('hypr_log') !== '0' && (!local || trial);
-	const url = trial && q.get('logto') ? q.get('logto') : 'https://docs.google.com/forms/d/e/' + FORM + '/formResponse';
+	const on = LOGTO !== '' && store('hypr_log') !== '0' && (!local || trial);
+	const url = trial && q.get('logto') ? q.get('logto') : LOGTO;
 	const ua = navigator.userAgent;
 	const device = (/Mobi|Android|iPhone|iPad/.test(ua) || (navigator.maxTouchPoints > 1 && /Mac/.test(ua)) ? 'touch' : 'desktop') + ' ' +
 		(/Edg\//.test(ua) ? 'Edge' : /Firefox\//.test(ua) ? 'Firefox' : /Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : 'other') + ' ' +
@@ -391,7 +393,8 @@ window.hyprLog = (function () {
 		Math.round(s.played / 1000), s.matches, s.finished, s.best, s.elims, s.state, s.city, s.region, s.country, zone, device, ++s.seq].map(clean).join('|');
 	const post = (line) => {
 		const body = new URLSearchParams();
-		body.set('entry.' + FIELD, line);
+		body.set('t', TOKEN);
+		body.set('line', line);
 		try {
 			fetch(url, { method: 'POST', mode: 'no-cors', body: body, keepalive: true, credentials: 'omit', referrerPolicy: 'no-referrer' }).catch(() => {});
 		} catch (e) {
@@ -482,6 +485,12 @@ window.hyprLog = (function () {
 			if (on) { post(line); }
 			keep('trace', line + '\n');
 		},
+		// The game stopped (window.hyprFault below): what, and what it said last.
+		fault: (what) => {
+			const line = ['e1', s.sid, s.vid, clean(s.who), 'm' + s.matches, clean(s.state), long(what, 1800)].join('|');
+			if (on) { post(line); }
+			keep('trace', line + '\n');
+		},
 		// The end screen's playtest notes (ui/FeedbackPanel.gd).
 		note: (o) => {
 			const line = ['n1', s.sid, s.vid, clean(s.who), 'm' + s.matches, long(o.felt_bad, 600), long(o.best_weapon, 40), long(o.worst_weapon, 40),
@@ -502,8 +511,85 @@ window.addEventListener('keydown', (e) => {
 		location.reload();
 	}
 }, true);
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":48626948,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":48658436,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
+// If the game stops (Sid, 2026-12-19: "the game crashed when i died"; it
+// never did here, so nothing told us what happened): the engine aborting, an
+// error nothing caught, the browser taking the WebGL context away. Its last
+// printed lines are kept, and then said once, with the reason, to the console
+// ("[crash] ..."), the play log (e1) and the recorder, and the player is told
+// to reload. Errors from asking for the mouse lock are the browser's no, not
+// a fault. (Here a lost context froze the page behind the engine's alert box
+// and nothing else; a real one has not been caught yet.)
+window.hyprFault = (function () {
+	const last = [];
+	const hold = (kind, args) => {
+		last.push(kind + Array.prototype.map.call(args, (a) => String(a)).join(' ').slice(0, 300));
+		if (last.length > 40) { last.shift(); }
+	};
+	let told = false;
+	let minor = 0;  // errors that don't stop it: the first few only
+	const tell = (what, stops) => {
+		if (told || (!stops && ++minor > 5)) { return; }
+		told = stops;
+		const text = what + ' || ' + last.slice(-16).join(' / ');
+		console.error('[crash] ' + text);
+		try { if (window.hyprLog && window.hyprLog.fault) { window.hyprLog.fault(text); } } catch (e) { /* the log is not the game */ }
+		if (!stops) { return; }
+		const box = document.createElement('div');
+		box.id = 'hypr-fault';
+		box.style.cssText = 'position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:100;max-width:640px;padding:18px 26px;'
+			+ 'background:rgba(8,9,13,0.92);border-left:5px solid #ffcc40;color:#e9ecf2;font:18px/1.4 sans-serif;';
+		box.textContent = 'HYPRSTRIKE stopped (' + what.slice(0, 160) + '). Reload the page to play again.';
+		document.body.appendChild(box);
+	};
+	const FATAL = /RuntimeError|Aborted|unreachable|memory access out of bounds|out of memory|Maximum call stack|WebAssembly/i;
+	window.addEventListener('error', (e) => {
+		const what = String(e.message || e.error || 'error') + (e.filename ? ' at ' + e.filename.split('/').pop() + ':' + e.lineno : '');
+		tell(what, FATAL.test(what));
+	});
+	window.addEventListener('unhandledrejection', (e) => {
+		const what = String(e.reason && (e.reason.stack || e.reason.message || e.reason));
+		if (/pointer ?lock/i.test(what)) { return; }
+		tell('unhandled: ' + what, FATAL.test(what));
+	});
+	const watch = () => {
+		const canvas = document.getElementById('canvas');
+		if (canvas) {
+			canvas.addEventListener('webglcontextlost', () => tell('WebGL context lost', true));
+		}
+	};
+	// The engine meets a lost context with a browser alert box ("WebGL
+	// context lost, please reload the page") that freezes the page until it
+	// is closed; the note above says the same without the freeze.
+	const alert = window.alert.bind(window);
+	window.alert = (text) => {
+		if (/WebGL context lost/i.test(String(text))) {
+			tell('WebGL context lost', true);
+			return;
+		}
+		alert(text);
+	};
+	if (document.readyState === 'loading') {
+		document.addEventListener('DOMContentLoaded', watch);
+	} else {
+		watch();
+	}
+	return { hold: hold, tell: tell };
+}());
+GODOT_CONFIG['onPrint'] = function (...args) {
+	window.hyprFault.hold('', args);
+	console.log(...args);
+};
+GODOT_CONFIG['onPrintError'] = function (...args) {
+	window.hyprFault.hold('! ', args);
+	console.error(...args);
+};
+GODOT_CONFIG['onExit'] = function (code) {
+	if (code) {
+		window.hyprFault.tell('the engine quit with code ' + code, true);
+	}
+};
 // Loading progress on the startup screen. Set before the engine is made:
 // init() reads it.
 GODOT_CONFIG['onProgress'] = function (current, total) {
