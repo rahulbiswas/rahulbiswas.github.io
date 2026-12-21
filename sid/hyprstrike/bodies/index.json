@@ -1,140 +1,140 @@
 {
 	"bodies": {
 		"operator_m": {
-			"bytes": 1163104,
-			"md5": "2b296b85c22a"
+			"bytes": 1173280,
+			"md5": "e0cc8ec8fea5"
 		},
 		"operator_f": {
-			"bytes": 1188384,
-			"md5": "e8b2dbf33024"
+			"bytes": 1202944,
+			"md5": "865a9b3a740c"
 		},
 		"cave_spelunker_m": {
-			"bytes": 1118328,
-			"md5": "739eb75f3516"
+			"bytes": 1138552,
+			"md5": "5bf7b32ace40"
 		},
 		"cave_spelunker_f": {
-			"bytes": 1139992,
-			"md5": "da0a813fa1fd"
+			"bytes": 1175128,
+			"md5": "0ae4a94b0b61"
 		},
 		"cocoa_crew_m": {
-			"bytes": 1295116,
-			"md5": "f5fc4f3142a2"
+			"bytes": 1338284,
+			"md5": "61b9d1a0b5e7"
 		},
 		"cocoa_crew_f": {
-			"bytes": 1125420,
-			"md5": "a119672ab8c4"
+			"bytes": 1165484,
+			"md5": "dbf61d346ae6"
 		},
 		"forest_tracker_m": {
-			"bytes": 1169080,
-			"md5": "801cccc9e86b"
+			"bytes": 1199512,
+			"md5": "4390af00fd45"
 		},
 		"forest_tracker_f": {
-			"bytes": 1142168,
-			"md5": "e0b6e745b8e4"
+			"bytes": 1162968,
+			"md5": "9451d419d618"
 		},
 		"harbor_docker_m": {
-			"bytes": 1236692,
-			"md5": "ef5f5de08a9c"
+			"bytes": 1269140,
+			"md5": "1a383cc0ed97"
 		},
 		"harbor_docker_f": {
-			"bytes": 1303188,
-			"md5": "0bcd71048d45"
+			"bytes": 1327540,
+			"md5": "3e3e32a3bf7d"
 		},
 		"lift_crew_m": {
-			"bytes": 1182952,
-			"md5": "20ddf6d7607d"
+			"bytes": 1211272,
+			"md5": "b73f38e4fdcf"
 		},
 		"lift_crew_f": {
-			"bytes": 1184904,
-			"md5": "89867efeba72"
+			"bytes": 1210728,
+			"md5": "ed134d3e4431"
 		},
 		"mountaineer_m": {
-			"bytes": 1301964,
-			"md5": "16d2ad0f1732"
+			"bytes": 1338668,
+			"md5": "cce9f66b47db"
 		},
 		"mountaineer_f": {
-			"bytes": 1257196,
-			"md5": "f8acbdb531e8"
+			"bytes": 1287756,
+			"md5": "a581b23aaf45"
 		},
 		"op_brown_m": {
-			"bytes": 1190176,
-			"md5": "de49d882dbf0"
+			"bytes": 1211872,
+			"md5": "0022fd995c4c"
 		},
 		"op_brown_f": {
-			"bytes": 1272256,
-			"md5": "1468d0de6f6c"
+			"bytes": 1270464,
+			"md5": "e89a4d0c795d"
 		},
 		"op_olive_m": {
-			"bytes": 1153152,
-			"md5": "0d716de55e89"
+			"bytes": 1170272,
+			"md5": "3582d05e5fd8"
 		},
 		"op_olive_f": {
-			"bytes": 1172032,
-			"md5": "9abb47638bf5"
+			"bytes": 1197760,
+			"md5": "642f7f84c2d1"
 		},
 		"op_sand_m": {
-			"bytes": 1254272,
-			"md5": "32328784b932"
+			"bytes": 1257632,
+			"md5": "397b7620bd97"
 		},
 		"op_sand_f": {
-			"bytes": 1211616,
-			"md5": "c2c215c5d1fb"
+			"bytes": 1227488,
+			"md5": "8b83ef90dedb"
 		},
 		"op_slate_m": {
-			"bytes": 1140256,
-			"md5": "45aadabee6eb"
+			"bytes": 1171424,
+			"md5": "b58f0b42c7f9"
 		},
 		"op_slate_f": {
-			"bytes": 1155072,
-			"md5": "21009f145963"
+			"bytes": 1187328,
+			"md5": "e2080f60f847"
 		},
 		"rescue_diver_m": {
-			"bytes": 1219852,
-			"md5": "eb77c6967ff1"
+			"bytes": 1225420,
+			"md5": "491b403ae6ac"
 		},
 		"rescue_diver_f": {
-			"bytes": 1159468,
-			"md5": "d029fe272344"
+			"bytes": 1179660,
+			"md5": "8dff71916290"
 		},
 		"ski_patrol_m": {
-			"bytes": 1094092,
-			"md5": "eec4efdca065"
+			"bytes": 1113132,
+			"md5": "e34d43a4a37e"
 		},
 		"ski_patrol_f": {
-			"bytes": 1090412,
-			"md5": "a2d52c1c6b67"
+			"bytes": 1123820,
+			"md5": "25c72d0d6c8a"
 		},
 		"snowboarder_m": {
-			"bytes": 1266924,
-			"md5": "738378285f8e"
+			"bytes": 1295628,
+			"md5": "16d7f71b5927"
 		},
 		"snowboarder_f": {
-			"bytes": 1167500,
-			"md5": "90e2ec93618f"
+			"bytes": 1203980,
+			"md5": "1764c9c7f9d6"
 		},
 		"storm_chaser_m": {
-			"bytes": 1237644,
-			"md5": "770f579df770"
+			"bytes": 1249292,
+			"md5": "f43e046e1ffe"
 		},
 		"storm_chaser_f": {
-			"bytes": 1241772,
-			"md5": "a2c27c92a50b"
+			"bytes": 1279276,
+			"md5": "e5a3065a9e02"
 		},
 		"street_courier_m": {
-			"bytes": 1200824,
-			"md5": "4bbacaa2abc2"
+			"bytes": 1237496,
+			"md5": "5959f357cac6"
 		},
 		"street_courier_f": {
-			"bytes": 1128536,
-			"md5": "bfa7af151c86"
+			"bytes": 1159192,
+			"md5": "0524f48aa6d5"
 		},
 		"temple_pilgrim_m": {
-			"bytes": 1197912,
-			"md5": "ab8a7a5683ad"
+			"bytes": 1229240,
+			"md5": "f67ef4501fd0"
 		},
 		"temple_pilgrim_f": {
-			"bytes": 1157752,
-			"md5": "5899b50eed99"
+			"bytes": 1180440,
+			"md5": "d8efe51057d2"
 		}
 	}
 }
